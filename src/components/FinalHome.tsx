@@ -73,7 +73,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
   }, []);
 
   return <main id="main" className="cs wf">
-    <SiteHeader locale={locale} page="home" nav={[['#ponentes', p.nav.speakers], ['#programa', p.nav.program], ['#lugar', p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={['#novedades', p.cta]} />
+    <SiteHeader locale={locale} page="preview" nav={[['#ponentes', p.nav.speakers], ['#programa', p.nav.program], ['#lugar', p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={['#novedades', p.cta]} />
 
     <section ref={intro} className="wf-intro" aria-labelledby="wf-title">
       <div className="wf-pin">
@@ -146,7 +146,7 @@ export function SpeakerCard({ s, locale, tba }: { s: Speaker; locale: Locale; tb
     <h3 className={s.name ? undefined : 'wf-tba'}>{s.name || tba}</h3>
     {s.name && <p>{s.talk?.[locale] ?? s.topic[locale]}</p>}
   </>;
-  return s.slug ? <a className="wf-card" href={`/${locale}/ponentes/${s.slug}/`}>{inner}</a> : <div className="wf-card">{inner}</div>;
+  return s.slug ? <a className="wf-card" href={`${href(locale, 'preview')}ponentes/${s.slug}/`}>{inner}</a> : <div className="wf-card">{inner}</div>;
 }
 
 // Recorrido libre a pantalla completa (modal nativo).

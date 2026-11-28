@@ -9,7 +9,8 @@ const pages = {
   '': { title: '26.02.2027', es: 'TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.', en: 'TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.' },
   'partners/': { title: 'Partners', es: 'Cómo colaborar con TEDxUniversidad Politécnica Madrid: tres formas de participar en la jornada del 26 de febrero de 2027.', en: 'How to partner with TEDxUniversidad Politécnica Madrid: three ways to take part on 26 February 2027.' },
 };
-for (const s of speakers) if (s.slug) pages[`ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };
+pages['preview/'] = { title: 'Preview', es: 'TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.', en: 'TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.' };
+for (const s of speakers) if (s.slug) pages[`preview/ponentes/${s.slug}/`] = { title: s.name, es: `${s.name}, ponente de TEDxUniversidad Politécnica Madrid. 26 de febrero de 2027, ETSII, Madrid.`, en: `${s.name}, speaker at TEDxUniversidad Politécnica Madrid. 26 February 2027, ETSII, Madrid.` };
 const html = (locale, page) => template
   .replace('lang="es"', `lang="${locale}"`)
   .replace(/<title>.*?<\/title>/, `<title>TEDxUniversidad Politécnica Madrid · ${pages[page].title}</title>`)

@@ -2,7 +2,7 @@ import { href, type Locale } from '../data/event';
 import { places, program, speakers } from '../data/final';
 import { SiteFooter, SiteHeader } from './Site';
 
-// Página propia de cada ponente (/es/ponentes/<slug>/): se puede enlazar desde cada anuncio en redes.
+// Página propia de cada ponente (/es/preview/ponentes/<slug>/): se puede enlazar desde cada anuncio en redes.
 // Lo que aún no se sabe (bio, charla, bloque) se muestra como «por anunciar».
 const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
 
@@ -20,11 +20,11 @@ const t = {
 };
 
 export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) {
-  const p = t[locale], home = href(locale), s = speakers.find(x => x.slug && x.slug === slug);
+  const p = t[locale], home = href(locale, 'preview'), s = speakers.find(x => x.slug && x.slug === slug);
   // Hora y sala del bloque: el n-ésimo bloque de charlas del programa.
   const slot = s?.block ? program.filter(x => x.sub)[s.block - 1] : undefined;
   return <main id="main" className="cs wf wf-speaker">
-    <SiteHeader locale={locale} page="home" nav={[[`${home}#ponentes`, p.nav.speakers], [`${home}#programa`, p.nav.program], [`${home}#lugar`, p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={[`${home}#novedades`, p.cta]} />
+    <SiteHeader locale={locale} page="preview" langPath={`preview/ponentes/${slug}/`} nav={[[`${home}#ponentes`, p.nav.speakers], [`${home}#programa`, p.nav.program], [`${home}#lugar`, p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={[`${home}#novedades`, p.cta]} />
     <section className="wf-sec wf-person">
       <a className="wf-back" href={`${home}#ponentes`}><span aria-hidden="true">←</span> {p.back}</a>
       {!s ? <p>{p.missing}</p> : <div className="wf-split">

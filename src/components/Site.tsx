@@ -16,18 +16,18 @@ const t = {
 };
 
 // `nav` y `cta` solo los usa la web final: secciones, botón principal y menú desplegable en móvil.
-export function SiteHeader({ locale, page, nav, cta }: { locale: Locale; page: Page; nav?: [string, string][]; cta?: [string, string] }) {
+export function SiteHeader({ locale, page, nav, cta, langPath }: { locale: Locale; page: Page; nav?: [string, string][]; cta?: [string, string]; langPath?: string }) {
   const p = t[locale];
   const [open, setOpen] = useState(false);
   return <header className={`cs-top${open ? ' is-open' : ''}`}>
-    <a href={href(locale)} className="cs-brand" aria-label={event.name}><TedxMark /><span>Universidad<br />Politécnica Madrid</span></a>
+    <a href={href(locale, page === 'preview' ? 'preview' : 'home')} className="cs-brand" aria-label={event.name}><TedxMark /><span>Universidad<br />Politécnica Madrid</span></a>
     <div className="cs-tools">
       {nav && <nav id="cs-menu" className="cs-nav" aria-label={locale === 'es' ? 'Secciones' : 'Sections'} onClick={() => setOpen(false)}>
         {nav.map(([url, label]) => <a key={url} href={url}>{label}</a>)}
         {cta && <a className="cs-nav-cta" href={cta[0]}>{cta[1]}</a>}
       </nav>}
       <nav className="cs-lang" aria-label={p.lang}>
-        {(['es', 'en'] as Locale[]).map(l => <a key={l} lang={l} href={href(l, page)} aria-current={l === locale ? 'true' : undefined}>{l.toUpperCase()}</a>)}
+        {(['es', 'en'] as Locale[]).map(l => <a key={l} lang={l} href={langPath ? `/${l}/${langPath}` : href(l, page)} aria-current={l === locale ? 'true' : undefined}>{l.toUpperCase()}</a>)}
       </nav>
       {cta && <a className="cs-cta" href={cta[0]}>{cta[1]}</a>}
       {nav && <button type="button" className="cs-menu" aria-expanded={open} aria-controls="cs-menu" onClick={() => setOpen(!open)}>{open ? (locale === 'es' ? 'Cerrar' : 'Close') : (locale === 'es' ? 'Menú' : 'Menu')}</button>}

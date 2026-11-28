@@ -1,13 +1,14 @@
 import { localeOf, pageOf, slugOf } from './data/event';
+import { ComingSoon } from './components/ComingSoon';
 import { FinalHome } from './components/FinalHome';
 import { Partners } from './components/Partners';
 import { SpeakerPage } from './components/SpeakerPage';
 
-// Rama feature/web-final: la home es la web final (no se fusiona hasta el lanzamiento; en main sigue la coming soon).
-// La web anterior está en src/legacy/.
+// Home pública: la coming soon. La web nueva, en /:lang/preview/ (y sus ponentes en /:lang/preview/ponentes/:slug/)
+// hasta el lanzamiento. La web anterior está en src/legacy/.
 export function App({ initialPath }: { initialPath: string }) {
-  const locale = localeOf(initialPath), page = pageOf(initialPath);
+  const locale = localeOf(initialPath), page = pageOf(initialPath), slug = slugOf(initialPath);
   if (page === 'partners') return <Partners locale={locale} />;
-  if (page === 'ponentes') return <SpeakerPage locale={locale} slug={slugOf(initialPath)} />;
-  return <FinalHome locale={locale} />;
+  if (page === 'preview') return slug ? <SpeakerPage locale={locale} slug={slug} /> : <FinalHome locale={locale} />;
+  return <ComingSoon locale={locale} />;
 }

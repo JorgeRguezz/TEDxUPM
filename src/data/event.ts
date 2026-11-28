@@ -1,5 +1,5 @@
 export type Locale = 'es' | 'en';
-export type Page = 'home' | 'partners' | 'ponentes';
+export type Page = 'home' | 'partners' | 'preview';
 
 export const event = {
   name: 'TEDxUniversidad Politécnica Madrid',
@@ -15,6 +15,8 @@ export const event = {
 };
 
 export const localeOf = (path: string): Locale => (path.split('/')[1] === 'en' ? 'en' : 'es');
-export const pageOf = (path: string): Page => { const s = path.split('/')[2]; return s === 'partners' || s === 'ponentes' ? s : 'home'; };
-export const slugOf = (path: string) => path.split('/')[3] ?? '';
+// La web nueva vive en /:lang/preview/ (con noindex) mientras la home pública sigue siendo la coming soon.
+export const pageOf = (path: string): Page => { const s = path.split('/')[2]; return s === 'partners' || s === 'preview' ? s : 'home'; };
+// /:lang/preview/ponentes/:slug/
+export const slugOf = (path: string) => (path.split('/')[3] === 'ponentes' ? path.split('/')[4] ?? '' : '');
 export const href = (locale: Locale, page: Page = 'home') => `/${locale}/${page === 'home' ? '' : `${page}/`}`;

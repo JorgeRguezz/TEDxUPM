@@ -29,11 +29,24 @@ Inter (`@fontsource/inter`, pesos 400, 500, 600, 700; no cargues otros sin añad
 - Titulares (`h2`): 600, `letter-spacing` negativo. La etiqueta «Próximamente» del `h1` sigue el estilo de etiqueta (700).
 - Texto corrido: 16px, 400, `--muted`, máximo ~46 caracteres por línea en bloques.
 
+## Botones (decisión del equipo, 28/11/2026)
+
+Solo hay dos tipos de botón. No inventes otros: reutiliza estos.
+
+| Tipo | Aspecto | Al pasar el ratón o con foco | Dónde se usa hoy |
+|---|---|---|---|
+| **Sólido** | Recuadro rojo (`--red`), texto blanco | — | Enviar un formulario («Apuntarme», `.cs-sub button`) |
+| **Subrayado** | Texto con subrayado rojo de 2px | El rojo sube desde el subrayado hasta rellenar el recuadro (`background-size` de `100% 2px` a `100% 100%`, 0.35s) y el texto queda en blanco | Enlaces de acción («Cómo llegar», llamadas, CTA de partners: `.cs-venue a`, `.cs-calls a`, `.pt-cta a`) |
+
+Comunes a los dos: mayúsculas, 700, 13px (15px en el CTA principal de página), `letter-spacing` 0.12em, sin bordes redondeados, alto mínimo de 44px. Si llevan flecha, la flecha sale en diagonal.
+
+Regla de uso: sólido para la acción que envía algo; subrayado para todo lo que lleva a otro sitio. Uno sólido por bloque como máximo.
+
 ## Movimiento
 
 - X: trazo que recorre la figura en bucle (`cs-run`, 9s) y brillo suave (`cs-glow`).
 - Bloques inferiores: aparecen ligados al scroll (`animation-timeline: view()`), terminan cuando el elemento entra entero.
-- Botones: el subrayado rojo rellena el botón; la flecha sale en diagonal.
+- Botones: ver «Botones».
 - Siempre: respeta `prefers-reduced-motion` (todo se desactiva) y no bloquees el scroll ni retrases el contenido.
 
 ## Accesibilidad (mínimos)

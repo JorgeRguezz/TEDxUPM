@@ -38,7 +38,9 @@
 .cs-calls a{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:720px){.cs-calls{grid-template-columns:1fr}}
 .cs-foot{--glow:rgba(190,30,30,.28);display:grid;gap:12px;padding:clamp(72px,10vw,140px) var(--g) 28px;font-size:13px;color:var(--muted);background:linear-gradient(to bottom,transparent,var(--glow) 55%,transparent 95%)}
-.cs-foot .cs-sign{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .22em;max-width:none;margin-bottom:clamp(24px,4vw,56px);font-size:clamp(34px,5.4vw,104px);font-weight:500;line-height:1;letter-spacing:-.045em;color:var(--fg);white-space:normal}
+/* La firma ocupa todo el ancho útil del pie (mismo margen a ambos lados): 16.15 ≈ ancho del texto / tamaño de letra. */
+.cs-foot{container-type:inline-size}
+.cs-foot .cs-sign{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 .22em;max-width:none;margin-bottom:clamp(24px,4vw,56px);font-size:calc(100cqi / 16.15);font-weight:500;line-height:1;letter-spacing:-.045em;color:var(--fg);white-space:normal}
 .cs-sign .brand-mark{width:auto;height:.74em}
 .cs-foot p{max-width:72ch;line-height:1.6}.cs-foot a{color:var(--fg);white-space:nowrap}.cs-foot a:hover{color:var(--red)}
 .cs-legal{font-size:11px}

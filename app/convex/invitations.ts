@@ -22,8 +22,12 @@ export const create = adminMutation({
     const existing = await byEmail(ctx, "invitations", email)
       .filter((q: any) => q.eq(q.field("status"), "active"))
       .first();
+    // The invitation's role also applies to an existing account (and reactivates it).
+    const user = await byEmail(ctx, "users", email).first();
+    const applyToUser = () => user && ctx.db.patch(user._id, { role: args.role, status: "active" });
     if (existing) {
       await ctx.db.patch(existing._id, { role: args.role, name: args.name });
+      await applyToUser();
       return existing._id;
     }
     const max = capacity();
@@ -33,6 +37,7 @@ export const create = adminMutation({
       const paid = (await ctx.db.query("tickets").collect()).filter((t) => t.status === "paid").length;
       if (invited + paid >= max) throw new ConvexError({ code: "CAPACITY_REACHED" });
     }
+    await applyToUser();
     return ctx.db.insert("invitations", {
       email,
       role: args.role,
@@ -49,6 +54,7 @@ export const revoke = adminMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const email = normalizeEmail(args.email);
+    if (email === ctx.user.email) throw new ConvexError({ code: "SELF_REVOKE" });
     for (const inv of await byEmail(ctx, "invitations", email).collect()) {
       if (inv.status === "active") await ctx.db.patch(inv._id, { status: "revoked" });
     }

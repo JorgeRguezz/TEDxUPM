@@ -73,3 +73,26 @@ test("setRole: sobre sí mismo → SELF_ROLE_CHANGE; staff → FORBIDDEN; admin 
   await admin.mutation(api.users.setRole, { userId: ids.bea, role: "staff" });
   expect((await bea.query(api.users.me, {})).role).toBe("staff");
 });
+
+test("revoke → re-invite → sign-in vuelve a funcionar", async () => {
+  const { t, admin } = await setup();
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
+  await signInAs(t, "bea@x.es");
+  await admin.mutation(api.invitations.revoke, { email: "bea@x.es" });
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "staff" });
+  const bea = await signInAs(t, "bea@x.es");
+  expect((await bea.query(api.users.me, {})).role).toBe("staff");
+});
+
+test("revoke de tu propio email → SELF_REVOKE", async () => {
+  const { admin } = await setup();
+  await expect(admin.mutation(api.invitations.revoke, { email: "Jefa@upm.es" })).rejects.toThrow(/SELF_REVOKE/);
+});
+
+test("create sobre usuario existente cambia su rol", async () => {
+  const { t, admin } = await setup();
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
+  const bea = await signInAs(t, "bea@x.es");
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "staff" });
+  expect((await bea.query(api.users.me, {})).role).toBe("staff");
+});

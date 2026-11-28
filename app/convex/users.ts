@@ -27,6 +27,8 @@ export const onSignIn = internalMutation({
     if (!user) throw new ConvexError({ code: "NOT_ELIGIBLE" });
     if (!user.email) {
       await ctx.db.patch(userId, { email, role: eligibility.role, name: eligibility.name });
+    } else if (user.status === "revoked") {
+      await ctx.db.patch(userId, { status: "active", role: eligibility.role });
     } else if (isAdminEmail(email) && user.role !== "admin") {
       await ctx.db.patch(userId, { role: "admin" });
     }

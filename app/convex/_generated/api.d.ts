@@ -8,7 +8,9 @@
  * @module
  */
 
+import type * as auditLog from "../auditLog.js";
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as invitations from "../invitations.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_eligibility from "../lib/eligibility.js";
@@ -25,7 +27,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auditLog: typeof auditLog;
   auth: typeof auth;
+  crons: typeof crons;
   invitations: typeof invitations;
   "lib/access": typeof lib_access;
   "lib/eligibility": typeof lib_eligibility;

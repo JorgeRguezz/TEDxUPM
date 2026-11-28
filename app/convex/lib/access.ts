@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { resolveEligibility } from "./eligibility";
 import { atLeast, type Role } from "./roles";
 
 type Ctx = QueryCtx | MutationCtx;
@@ -11,7 +12,10 @@ export async function getCurrentUser(ctx: Ctx): Promise<Doc<"users">> {
   const user = userId && (await ctx.db.get(userId));
   if (!user) throw new ConvexError({ code: "UNAUTHENTICATED" });
   if (user.status === "revoked") throw new ConvexError({ code: "REVOKED" });
-  return user;
+  // Access is recomputed on every call, so env/invitation/ticket changes apply to open sessions at once.
+  const eligibility = user.email && (await resolveEligibility(ctx, user.email));
+  if (!eligibility) throw new ConvexError({ code: "REVOKED" });
+  return { ...user, role: eligibility.role };
 }
 
 export async function requireRole(ctx: Ctx, min: Role) {

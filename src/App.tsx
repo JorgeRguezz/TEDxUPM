@@ -1,9 +1,14 @@
-import { localeOf, pageOf } from './data/event';
+import { localeOf, pageOf, slugOf } from './data/event';
 import { ComingSoon } from './components/ComingSoon';
+import { FinalHome } from './components/FinalHome';
 import { Partners } from './components/Partners';
+import { SpeakerPage } from './components/SpeakerPage';
 
-// Fase 1: coming soon y página de partners. La web anterior está en src/legacy/.
+// Home pública: la coming soon. La web nueva, en /:lang/preview/ (y sus ponentes en /:lang/preview/ponentes/:slug/)
+// hasta el lanzamiento. La web anterior está en src/legacy/.
 export function App({ initialPath }: { initialPath: string }) {
-  const locale = localeOf(initialPath);
-  return pageOf(initialPath) === 'partners' ? <Partners locale={locale} /> : <ComingSoon locale={locale} />;
+  const locale = localeOf(initialPath), page = pageOf(initialPath), slug = slugOf(initialPath);
+  if (page === 'partners') return <Partners locale={locale} />;
+  if (page === 'preview') return slug ? <SpeakerPage locale={locale} slug={slug} /> : <FinalHome locale={locale} />;
+  return <ComingSoon locale={locale} />;
 }

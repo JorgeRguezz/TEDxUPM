@@ -58,6 +58,17 @@ test("revoke no revoca al usuario con ticket pagado", async () => {
   const bea = await signInAs(t, "bea@x.es");
   await admin.mutation(api.invitations.revoke, { email: "bea@x.es" });
   await bea.query(api.users.me, {});
+  expect((await active(t)).find((i) => i.email === "bea@x.es")?.status).toBe("revoked");
+});
+
+test("revoke a staff con ticket pagado lo baja a attendee", async () => {
+  const { t, admin } = await setup();
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "staff" });
+  await t.run((ctx) => ctx.db.insert("tickets", { email: "bea@x.es", status: "paid", createdAt: 0 }));
+  const bea = await signInAs(t, "bea@x.es");
+  await admin.mutation(api.invitations.revoke, { email: "bea@x.es" });
+  expect((await bea.query(api.users.me, {})).role).toBe("attendee");
+  expect((await active(t)).find((i) => i.email === "bea@x.es")?.status).toBe("revoked");
 });
 
 test("setRole: sobre sí mismo → SELF_ROLE_CHANGE; staff → FORBIDDEN; admin cambia attendee→staff", async () => {

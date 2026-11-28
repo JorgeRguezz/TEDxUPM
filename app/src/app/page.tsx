@@ -9,14 +9,6 @@ export default function Home() {
   const me = useQuery(api.users.me);
   const { signOut } = useAuthActions();
   const router = useRouter();
-  if (me === null) {
-    return (
-      <main>
-        <p aria-live="polite">No hay sesión activa.</p>
-        <a href="/login">Entrar</a>
-      </main>
-    );
-  }
   return (
     <main>
       <p aria-live="polite">{me ? `Hola, ${me.name ?? me.email} · ${me.role}` : "Cargando…"}</p>

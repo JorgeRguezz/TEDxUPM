@@ -38,7 +38,7 @@ El idioma sale del primer segmento de la URL (`localeOf` en `src/data/event.ts`)
 
 Vercel (`vercel.json`: framework vite, `cleanUrls`, `trailingSlash`). `main` es producción; cualquier otra rama subida genera un preview. Ver `docs/workflows/GIT_WORKFLOW.md`.
 
-## Dependencias
+## Dependencias (web Vite)
 
 Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700). Desarrollo: `vite`, `@vitejs/plugin-react`, `tailwindcss` + `@tailwindcss/vite`, `typescript`, tipos.
 
@@ -46,7 +46,7 @@ Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700). Desarr
 
 Proyecto aparte, con su propio `package.json`: Next.js 16.4 + Convex 1.51 (despliegue de desarrollo en la UE). La web Vite de arriba no se toca. Aún no está desplegado (falta el proyecto de Vercel para `app/`).
 
-- **Convex** (`app/convex/`): componentes `auth`, `authEmail` y `resend` (`convex.config.ts`). Roles `attendee | speaker | staff | admin`; funciones envueltas en `lib/functions.ts` (`getCurrentUser` rechaza a los usuarios revocados). Invitaciones (crear, revocar, listar), `users.setRole` y ventana del evento en `settings`. El aforo (`CAPACITY`) cuenta entradas pagadas más invitaciones activas.
+- **Convex** (`app/convex/`): componentes `auth`, `authEmail` y `resend` (`convex.config.ts`). Roles `attendee | speaker | staff | admin`; funciones envueltas en `lib/functions.ts`, que usa `getCurrentUser` (en `lib/access.ts`; rechaza a los usuarios revocados). Invitaciones (crear, revocar, listar), `users.setRole` y ventana del evento en `settings`. El aforo (`CAPACITY`) cuenta entradas pagadas más invitaciones activas.
 - **Login**: enlace mágico por correo (`@convex-dev/auth` 2.1, 10 min, un solo uso, mismo navegador). Elegibilidad en `onSignIn`: `ADMIN_EMAILS`, invitación activa o entrada pagada; si no, `NOT_ELIGIBLE` y se deshace el alta.
 - **Next.js** (`app/src/`): cookies httpOnly (`secure` en producción), rutas `/auth/signin|refresh|signout`, `proxy.ts` y páginas `/login`, `/sign-in-with-link` y `/`.
 - **Pendiente**: la tabla `tickets` la rellena WP-05 (pasarela sin decidir); dominio de Resend y textos de correo en WP-17.
@@ -57,7 +57,7 @@ Proyecto aparte, con su propio `package.json`: Next.js 16.4 + Convex 1.51 (despl
 cd app
 npx convex dev     # backend (una terminal)
 npm run dev        # Next.js en :3000 (otra)
-npm test           # vitest + convex-test (27 tests)
+npm test           # vitest + convex-test
 npm run typecheck && npm run build
 ```
 

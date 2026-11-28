@@ -61,7 +61,7 @@ export const revoke = adminMutation({
     }
     const paid = await byEmail(ctx, "tickets", email).filter((q: any) => q.eq(q.field("status"), "paid")).first();
     const user = await byEmail(ctx, "users", email).first();
-    if (user && !paid) await ctx.db.patch(user._id, { status: "revoked" });
+    if (user) await ctx.db.patch(user._id, paid ? { role: "attendee" } : { status: "revoked" });
     return null;
   },
 });

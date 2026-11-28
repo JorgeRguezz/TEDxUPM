@@ -1,9 +1,10 @@
 import { localeOf, pageOf } from './data/event';
-import { ComingSoon } from './components/ComingSoon';
+import { FinalHome } from './components/FinalHome';
 import { Partners } from './components/Partners';
 
-// Fase 1: coming soon y página de partners. La web anterior está en src/legacy/.
+// Rama feature/web-final: la home es la web final (no se fusiona hasta el lanzamiento; en main sigue la coming soon).
+// La web anterior está en src/legacy/.
 export function App({ initialPath }: { initialPath: string }) {
   const locale = localeOf(initialPath);
-  return pageOf(initialPath) === 'partners' ? <Partners locale={locale} /> : <ComingSoon locale={locale} />;
+  return pageOf(initialPath) === 'partners' ? <Partners locale={locale} /> : <FinalHome locale={locale} />;
 }

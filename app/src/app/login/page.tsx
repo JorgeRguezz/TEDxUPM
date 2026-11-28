@@ -6,7 +6,7 @@ import { api } from "../../../convex/_generated/api";
 
 export default function Login() {
   const { sendMagicLink, pending } = useSendEmailMagicLink(api.auth);
-  const [sent, setSent] = useState(false);
+  const [result, setResult] = useState<"sent" | "failed" | null>(null);
   return (
     <main>
       <h1>Entrar</h1>
@@ -15,8 +15,8 @@ export default function Login() {
           e.preventDefault();
           const email = String(new FormData(e.currentTarget).get("email"));
           // Mismo mensaje exista o no el email: no se revela quién tiene entrada.
-          await sendMagicLink({ email });
-          setSent(true);
+          const res = await sendMagicLink({ email });
+          setResult(res.success ? "sent" : "failed");
         }}
       >
         <label htmlFor="email">Email</label>
@@ -26,7 +26,8 @@ export default function Login() {
         </button>
       </form>
       <p aria-live="polite">
-        {sent && "Si tienes entrada, te hemos enviado un enlace. Ábrelo en este mismo navegador."}
+        {result === "sent" && "Si tienes entrada, te hemos enviado un enlace. Ábrelo en este mismo navegador."}
+        {result === "failed" && "No se ha podido enviar el enlace. Inténtalo de nuevo en unos minutos."}
       </p>
     </main>
   );

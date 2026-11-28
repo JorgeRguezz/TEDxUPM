@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { event, href, type Locale } from '../data/event';
-import { places, program, speakers } from '../data/final';
+import { places, program, speakers, type Speaker } from '../data/final';
 import { Subscribe } from './ComingSoon';
 import { SiteFooter, SiteHeader } from './Site';
 import { TedxMark } from './TedxMark';
-import type { Explorable, Transition } from './final3d';
+import type { Explorable } from './final3d';
 
 // La X de la identidad (la misma del SVG de la coming soon) para las tarjetas de ponentes.
 const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
@@ -15,8 +15,8 @@ const t = {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
     meta: '26 de febrero de 2027 · ETSII · Madrid', news: 'Recibir novedades', toSpeakers: 'Ponentes',
     step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII y será el punto de encuentro del día: aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
-    speakers: { label: 'Ponentes', title: 'Dieciséis charlas, un escenario', body: 'Charlas de 12 a 18 minutos en el salón de actos de la ETSII. Presentamos a cada ponente en cuanto confirma.', aud: 'Salón de actos', explore: 'Recorrer', linkedin: 'LinkedIn de', tba: 'Por anunciar' },
-    program: { label: 'Programa', draft: 'provisional', title: 'Programa', body: 'Cuatro bloques de charlas, pausas en la Sala de la Máquina y clausura con sorteos. El horario puede ajustarse hasta el día.' },
+    speakers: { label: 'Ponentes', title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar. Apúntate a las novedades y te avisamos de cada nuevo ponente.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
+    program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { label: 'Cómo llegar', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'En el Palacio de las Artes y la Industria, el edificio de la cúpula junto al Paseo de la Castellana.', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
     explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     draft: 'recreación orientativa',
@@ -25,16 +25,14 @@ const t = {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
     meta: '26 February 2027 · ETSII · Madrid', news: 'Get updates', toSpeakers: 'Speakers',
     step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall and will be the meeting point of the day: breakfast, breaks and time with the speakers.', explore: 'Explore the hall in 3D' },
-    speakers: { label: 'Speakers', title: 'Sixteen talks, one stage', body: '12 to 18-minute talks in the ETSII auditorium. We introduce each speaker as soon as they confirm.', aud: 'Auditorium', explore: 'Explore', linkedin: 'LinkedIn of', tba: 'To be announced' },
-    program: { label: 'Programme', draft: 'provisional', title: 'Programme', body: 'Four blocks of talks, breaks in the Machine Hall and a closing with prize draws. Times may change until the day.' },
+    speakers: { label: 'Speakers', title: 'The first to take the stage', body: 'More names are still to be revealed. Sign up for updates and we will tell you about each new speaker.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
+    program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { label: 'Getting there', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'In the Palace of Arts and Industry, the domed building next to Paseo de la Castellana.', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
     explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
     draft: 'indicative recreation',
   },
 };
 
-// Transición de la portada: despiece por defecto; ?x=fundido para comparar (decisión pendiente del equipo).
-const transition = (): Transition => (new URLSearchParams(location.search).get('x') === 'fundido' ? 'fundido' : 'despiece');
 
 export function FinalHome({ locale }: { locale: Locale }) {
   const p = t[locale];
@@ -42,13 +40,16 @@ export function FinalHome({ locale }: { locale: Locale }) {
   const [step, setStep] = useState<0 | 1 | -1>(0);
   const [explore, setExplore] = useState<Explorable | null>(null);
 
+  // Al llegar con #ponentes (p. ej. «Todos los ponentes» desde una ficha), ir a esa sección: si la página se pinta en el
+  // navegador, la sección aún no existía cuando el navegador intentó saltar al ancla.
+  useEffect(() => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }, []);
+
   // 3D solo en el navegador; si falla (sin WebGL), queda el texto sobre negro.
   useEffect(() => {
     let off: (() => void)[] = [], cancelled = false;
     import('./final3d').then(({ mountHero, mountWindow }) => {
       if (cancelled) return;
-      const mode = transition();
-      if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, mode, setStep));
+      if (heroCanvas.current && intro.current) off.push(mountHero(heroCanvas.current, intro.current, setStep));
       if (audCanvas.current) off.push(mountWindow(audCanvas.current, 'aud', NAME));
       if (etsiiCanvas.current) off.push(mountWindow(etsiiCanvas.current, 'etsii', NAME));
     }).catch(() => {});
@@ -94,30 +95,21 @@ export function FinalHome({ locale }: { locale: Locale }) {
 
     <section id="ponentes" className="wf-sec" aria-labelledby="wf-sp-title">
       <div className="wf-split">
-        <div className="wf-copy"><p className="cs-label">{p.speakers.label}</p><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p></div>
+        <div className="wf-copy"><p className="cs-label">{p.speakers.label}</p><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more} <span aria-hidden="true">→</span></a></div>
         <div className="wf-window">
           <canvas ref={audCanvas} aria-hidden="true" />
           <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore} <span aria-hidden="true">↗</span></button></div>
         </div>
       </div>
       <ul className="wf-speakers">
-        {speakers.map((s, i) => <li key={s.name || i}>
-          <div className="wf-photo">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
-            {s.photo ? <img src={s.photo} alt={s.name} width={610} height={720} loading="lazy" /> :
-              s.name && <svg className="wf-who" viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="18" /><path d="M10 90c0-24 18-38 40-38s40 14 40 38z" /></svg>}
-          </div>
-          <h3 className={s.name ? undefined : 'wf-tba'}>{s.name || p.speakers.tba}</h3>
-          <p>{s.topic[locale]}</p>
-          {s.linkedin && <a className="wf-in" href={s.linkedin} target="_blank" rel="noreferrer" aria-label={`${p.speakers.linkedin} ${s.name}`}>in</a>}
-        </li>)}
+        {speakers.map((s, i) => <li key={s.slug || i}><SpeakerCard s={s} locale={locale} tba={p.speakers.tba} /></li>)}
       </ul>
     </section>
 
     <section id="programa" className="wf-sec" aria-labelledby="wf-pr-title">
-      <header className="wf-head"><div><h2 id="wf-pr-title">{p.program.title} <i className="wf-tag">{p.program.draft}</i></h2></div><p>{p.program.body}</p></header>
+      <header className="wf-head"><div><h2 id="wf-pr-title">{p.program.title} <i className="wf-tag">{p.program.draft}</i></h2></div></header>
       <ul className="wf-program">
-        {program.map(s => <li key={s.time + s.place} className={s.end ? 'end' : undefined}>
+        {program.map(s => <li key={s.time + s.place} className={s.sub ? 'talk' : s.end ? 'end' : 'aside'}>
           <time>{s.time}</time>
           <div><b>{s.title[locale]}</b>{s.sub && <span>{s.sub[locale]}</span>}</div>
           <small>{places[s.place][locale]}</small>
@@ -143,6 +135,20 @@ export function FinalHome({ locale }: { locale: Locale }) {
   </main>;
 }
 
+// Tarjeta de ponente: la X roja detrás de la persona. Con ponente, toda la tarjeta enlaza a su página.
+export function SpeakerCard({ s, locale, tba }: { s: Speaker; locale: Locale; tba: string }) {
+  const inner = <>
+    <div className="wf-photo">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
+      {s.photo ? <img src={s.photo} alt="" width={610} height={720} loading="lazy" /> :
+        s.name && <svg className="wf-who" viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="18" /><path d="M10 90c0-24 18-38 40-38s40 14 40 38z" /></svg>}
+    </div>
+    <h3 className={s.name ? undefined : 'wf-tba'}>{s.name || tba}</h3>
+    {s.name && <p>{s.talk?.[locale] ?? s.topic[locale]}</p>}
+  </>;
+  return s.slug ? <a className="wf-card" href={`/${locale}/ponentes/${s.slug}/`}>{inner}</a> : <div className="wf-card">{inner}</div>;
+}
+
 // Recorrido libre a pantalla completa (modal nativo).
 function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale; onClose: () => void }) {
   const p = t[locale].explore, dialog = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null);
@@ -152,7 +158,7 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     dialog.current?.showModal();
     let cancelled = false;
     import('./final3d').then(({ mountExplore }) => {
-      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, transition(), NAME);
+      if (!cancelled && stage.current) api.current = mountExplore(stage.current, which, NAME);
     }).catch(() => setError(true));
     return () => { cancelled = true; api.current?.dispose(); api.current = null; };
   }, [which]);

@@ -34,7 +34,7 @@ Responsable: equipo organizador de TEDxUniversidad Politecnica Madrid (contacto 
 - [x] **A. Convex** (F-02, F-03, F-05, F-07, F-08): `lib/eligibility.ts` (`syncAccess`), `users.ts`, `invitations.ts`, `settings.ts`, `auth.ts`, `crons.ts`, `auditLog.ts`, `schema.ts`. Tests (escribir primero): quitar de `ADMIN_EMAILS` y volver a entrar → rol de su invitación o `NOT_ELIGIBLE`; ticket pasado a `refunded` + `syncAccess` → `revoked`; revoke con ticket → `attendee`; `setEventWindow(NaN, 1)` → `INVALID_WINDOW`; `create`/`revoke` escriben `auditLog` sin email.
 - [x] **B. Next.js** (F-04, F-06, bug): `next.config.ts`, `src/app/page.tsx`, `src/app/privacidad/page.tsx`, `src/app/login/page.tsx`, `src/proxy.ts`. Verificar con `npm run build` y `curl -sI localhost:3000/login` (cabeceras) con `npm run start`.
 - [x] **C. Docs:** `docs/security/SECURITY_POLICY.md` (sesiones 7 d / 24 h, limpieza 72 h, auditLog, setRole eliminado) y `docs/architecture/SYSTEM.md`.
-- [ ] **D. Revisión:** code-reviewer por tarea + `security-auditor` final (protocolo completo).
+- [x] **D. Revisión:** code-reviewer por tarea + `security-auditor` final (protocolo completo).
 - [ ] **E. Despliegue `app/`** (necesita a Hammad: cuentas y permisos):
   1. Convex producción: en el panel de Convex del proyecto, crear el despliegue *production* y una **Production Deploy Key**.
   2. Variables de producción: `npx convex env set --prod SITE_URL https://<url-de-la-app>` · `SENDER_EMAIL` · `RESEND_API_KEY` · `ADMIN_EMAILS` (y `CAPACITY` si aplica).
@@ -54,3 +54,4 @@ Responsable: equipo organizador de TEDxUniversidad Politecnica Madrid (contacto 
 2. Desplegar según la tarea E. `SITE_URL` sin barra final. `CONVEX_DEPLOY_KEY` solo en Production de Vercel.
 3. UI (Abril): las páginas de `app/src/app` son esqueletos sin estilo; la lógica de auth está en `app/convex` y en los hooks ya usados en `login/page.tsx` y `sign-in-with-link/page.tsx`. Diseño: `docs/design/DESIGN.md`. No tocar `app/convex` sin revisión.
 4. Siguientes WP listos: WP-11 (feed), WP-17 (newsletter/Resend). WP-05 bloqueado por elegir pasarela.
+- 2026-11-28 · Re-revisión 7d46d64..fd9f1cf: los 4 arreglos ADDRESSED, sin roturas nuevas. Rama lista para PR. Siguiente: push + PRs y tarea E.

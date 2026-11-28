@@ -35,6 +35,13 @@ Antes de lanzar cualquier formulario real:
 - Baja y supresión: se piden a tedxupm@upm.es y se borran con `ZREM subscribers <correo>`.
 - El envío de correos (Resend) aún no existe: cuando llegue, cada envío debe llevar enlace de baja.
 
+## Backend de acceso (`app/`)
+
+- Sesión: cookies httpOnly (`secure` en producción), enlace mágico de un solo uso, 10 min y mismo navegador. Límites de la librería: 5 por dirección y 20 por IP.
+- Elegibilidad: solo entra quien es `ADMIN_EMAILS`, tiene invitación activa o entrada pagada; el resto recibe `NOT_ELIGIBLE`. Los correos se normalizan. Un usuario revocado no obtiene sesión válida. Nadie puede cambiarse el rol ni revocarse a sí mismo.
+- Secretos (`RESEND_API_KEY`, etc.): en las variables de Convex y de Vercel, nunca en el repo. Los datos personales (correos) no se registran en logs.
+- Cuentas de Convex y Resend provisionales (personales): migrar a cuentas de TEDx antes de producción y fijar `SITE_URL`.
+
 ## Pagos y entradas (futuro, WP-05/06)
 
 - Nunca procesar tarjetas en nuestro código: pasarela externa (Stripe, Luma…).

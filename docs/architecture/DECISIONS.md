@@ -2,6 +2,18 @@
 
 Registro breve. Una entrada por decisión: fecha, qué, por qué, consecuencia. Las nuevas van arriba.
 
+## 2026-11-28 · Backend con Convex + Next.js en `app/`
+Un segundo proyecto (`app/`, Convex + Next.js) separado de la web Vite, que sigue intacta. Convex da base de datos, funciones y auth sin servidor propio, con región UE. Consecuencia: dos proyectos de Vercel (el de `app/` aún no existe) y una dependencia nueva de Convex y Resend. Cuentas provisionales personales: migrar a cuentas de TEDx antes de producción. Adaptamos el patrón de roles de HackSpain (MIT, ver `THIRD_PARTY_NOTICES.md`).
+
+## 2026-11-28 · Login con enlace mágico (Convex Auth 2.x), no con código OTP
+La 2.x solo ofrece enlace mágico por correo (10 min, un solo uso, mismo navegador); el texto del correo es fijo y en inglés. Se acepta: es más simple y sin contraseñas. El acceso se limita por elegibilidad (admin, invitación o entrada pagada).
+
+## 2026-11-28 · Pasarela de pago sin decidir
+WP-05 elegirá proveedor. Hasta entonces `tickets` queda vacía; quien la escriba debe normalizar el correo (minúsculas).
+
+## 2026-11-28 · WP-01 a WP-04 cerrados
+Se dan por terminados. WP-09 y WP-10 quedan pendientes de la prueba manual de login antes de marcarse como hechos.
+
 ## 2026-11-18 · Arranque: esta reorganización entra directa en `main`
 `dev` y `staging` todavía no existen; se crean desde `main` justo después. A partir de ahí, todo pasa por el flujo normal. Las URL antiguas (`/es/about/`, `/en/partners/`…) redirigen temporalmente a la portada de su idioma (`vercel.json`). Ponytail no se instala como plugin del proyecto (sin hooks de terceros): su escalera vive en `docs/engineering/CODING_STANDARDS.md`.
 

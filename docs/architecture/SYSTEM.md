@@ -2,7 +2,7 @@
 
 ## Qué hay hoy
 
-Sitio estático prerenderizado. Una sola página («coming soon») en dos idiomas. Sin backend, sin base de datos, sin formularios que envíen datos, sin analítica.
+Sitio estático prerenderizado: una sola página («coming soon») en dos idiomas, sin analítica. Junto a él, en `app/`, hay un backend aparte (ver «Backend»); la web pública no depende de él.
 
 ```
 index.html ──> src/main.tsx ──> App ──> ComingSoon(locale)
@@ -42,6 +42,27 @@ Vercel (`vercel.json`: framework vite, `cleanUrls`, `trailingSlash`). `main` es 
 
 Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700). Desarrollo: `vite`, `@vitejs/plugin-react`, `tailwindcss` + `@tailwindcss/vite`, `typescript`, tipos.
 
+## Backend (`app/`)
+
+Proyecto aparte, con su propio `package.json`: Next.js 16.4 + Convex 1.51 (despliegue de desarrollo en la UE). La web Vite de arriba no se toca. Aún no está desplegado (falta el proyecto de Vercel para `app/`).
+
+- **Convex** (`app/convex/`): componentes `auth`, `authEmail` y `resend` (`convex.config.ts`). Roles `attendee | speaker | staff | admin`; funciones envueltas en `lib/functions.ts` (`getCurrentUser` rechaza a los usuarios revocados). Invitaciones (crear, revocar, listar), `users.setRole` y ventana del evento en `settings`. El aforo (`CAPACITY`) cuenta entradas pagadas más invitaciones activas.
+- **Login**: enlace mágico por correo (`@convex-dev/auth` 2.1, 10 min, un solo uso, mismo navegador). Elegibilidad en `onSignIn`: `ADMIN_EMAILS`, invitación activa o entrada pagada; si no, `NOT_ELIGIBLE` y se deshace el alta.
+- **Next.js** (`app/src/`): cookies httpOnly (`secure` en producción), rutas `/auth/signin|refresh|signout`, `proxy.ts` y páginas `/login`, `/sign-in-with-link` y `/`.
+- **Pendiente**: la tabla `tickets` la rellena WP-05 (pasarela sin decidir); dominio de Resend y textos de correo en WP-17.
+
+### Cómo se ejecuta
+
+```
+cd app
+npx convex dev     # backend (una terminal)
+npm run dev        # Next.js en :3000 (otra)
+npm test           # vitest + convex-test (27 tests)
+npm run typecheck && npm run build
+```
+
+Variables de Convex (solo nombres; los valores nunca van al repo): `RESEND_API_KEY`, `SENDER_EMAIL`, y opcionales `SITE_URL`, `ADMIN_EMAILS`, `CAPACITY`. En producción hay que fijar `SITE_URL` (si falta, cae a localhost).
+
 ## Lo que vendrá (no existe)
 
-Entradas y pagos, QR y check-in, directorio de asistentes, acreditaciones: ver `docs/prds/`. Cuando exista backend habrá que ampliar este documento y `docs/security/`.
+Pagos y entradas (WP-05), QR y check-in, directorio de asistentes, acreditaciones: ver `docs/prds/`.

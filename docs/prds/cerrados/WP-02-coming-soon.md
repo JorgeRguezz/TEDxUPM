@@ -30,3 +30,7 @@ Usa `event.date` (`src/data/event.ts`) y el wordmark animado que ya existen.
 ## Estado
 
 Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+
+## Cerrado
+
+2026-11-28: cerrado sin construir. Lo hará otra persona y el equipo ha decidido otro enfoque. Fuera del roadmap.

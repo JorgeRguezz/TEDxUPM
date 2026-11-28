@@ -3,7 +3,11 @@ import { setupEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/s
 import { components, internal } from "./_generated/api";
 import { env } from "./_generated/server";
 
-const auth = setupConvexAuth({ component: components.auth });
+const auth = setupConvexAuth({
+  component: components.auth,
+  sessionMaxLifetimeSeconds: 7 * 24 * 3600,
+  refreshInactivityTimeoutSeconds: 24 * 3600,
+});
 export const { signOut, refreshSession, isAuthenticated } = auth;
 
 export const { sendEmailMagicLink, signInWithEmailMagicLink } = setupEmailMagicLink(auth, {

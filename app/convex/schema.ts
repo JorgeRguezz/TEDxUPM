@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { auditAction } from "./auditLog";
 import { roleValidator } from "./lib/roles";
 
 const status = v.union(v.literal("active"), v.literal("revoked"));
@@ -32,4 +33,10 @@ export default defineSchema({
     startsAt: v.optional(v.number()),
     endsAt: v.optional(v.number()),
   }).index("by_key", ["key"]),
+  auditLog: defineTable({
+    actorId: v.id("users"),
+    action: auditAction,
+    target: v.optional(v.string()),
+    at: v.number(),
+  }),
 });

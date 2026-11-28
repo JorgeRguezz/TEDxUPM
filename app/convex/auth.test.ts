@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
+import { syncAccess } from "./lib/eligibility";
 import { normalizeEmail } from "./lib/email";
 import { newTest, signInAs } from "./test.setup";
 
@@ -60,4 +61,27 @@ test("email tecleado con mayúsculas se guarda normalizado", async () => {
   await t.run((ctx) => ctx.db.insert("invitations", { email: "ana@upm.es", role: "speaker", status: "active", invitedBy: null, createdAt: 0 }));
   const ana = await signInAs(t, "Ana@UPM.es");
   expect((await ana.query(api.users.me, {})).email).toBe("ana@upm.es");
+});
+
+test("sale de ADMIN_EMAILS: al volver a entrar recibe el rol de su invitación, o NOT_ELIGIBLE sin ella", async () => {
+  const t = newTest();
+  await t.run((ctx) => ctx.db.insert("invitations", { email: "ana@upm.es", role: "staff", status: "active", invitedBy: null, createdAt: 0 }));
+  vi.stubEnv("ADMIN_EMAILS", "ana@upm.es,pep@upm.es");
+  await signInAs(t, "ana@upm.es");
+  await signInAs(t, "pep@upm.es");
+  vi.stubEnv("ADMIN_EMAILS", "");
+  const ana = await signInAs(t, "ana@upm.es");
+  expect(await ana.query(api.users.me, {})).toMatchObject({ role: "staff" });
+  await expect(signInAs(t, "pep@upm.es")).rejects.toThrow(/NOT_ELIGIBLE/);
+});
+
+test("ticket pasado a refunded + syncAccess → revoked", async () => {
+  const t = newTest();
+  const ticket = await t.run((ctx) => ctx.db.insert("tickets", { email: "luis@x.es", status: "paid", createdAt: 0 }));
+  const luis = await signInAs(t, "luis@x.es");
+  await t.run(async (ctx) => {
+    await ctx.db.patch(ticket, { status: "refunded" });
+    expect(await syncAccess(ctx, "Luis@x.es")).toBeNull();
+  });
+  await expect(luis.query(api.users.me, {})).rejects.toThrow(/REVOKED/);
 });

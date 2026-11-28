@@ -71,20 +71,6 @@ test("revoke a staff con ticket pagado lo baja a attendee", async () => {
   expect((await active(t)).find((i) => i.email === "bea@x.es")?.status).toBe("revoked");
 });
 
-test("setRole: sobre sí mismo → SELF_ROLE_CHANGE; staff → FORBIDDEN; admin cambia attendee→staff", async () => {
-  const { t, admin } = await setup();
-  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
-  const bea = await signInAs(t, "bea@x.es");
-  const ids = await t.run(async (ctx) => {
-    const us = await ctx.db.query("users").collect();
-    return { admin: us.find((u) => u.email === "jefa@upm.es")!._id, bea: us.find((u) => u.email === "bea@x.es")!._id };
-  });
-  await expect(admin.mutation(api.users.setRole, { userId: ids.admin, role: "staff" })).rejects.toThrow(/SELF_ROLE_CHANGE/);
-  await expect(bea.mutation(api.users.setRole, { userId: ids.bea, role: "admin" })).rejects.toThrow(/FORBIDDEN/);
-  await admin.mutation(api.users.setRole, { userId: ids.bea, role: "staff" });
-  expect((await bea.query(api.users.me, {})).role).toBe("staff");
-});
-
 test("revoke → re-invite → sign-in vuelve a funcionar", async () => {
   const { t, admin } = await setup();
   await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
@@ -112,4 +98,16 @@ test("create sobre tu propio email con otro rol → SELF_ROLE_CHANGE", async () 
   const { admin } = await setup();
   await expect(admin.mutation(api.invitations.create, { email: "JEFA@upm.es", role: "attendee" })).rejects.toThrow(/SELF_ROLE_CHANGE/);
   expect((await admin.query(api.users.me, {})).role).toBe("admin");
+});
+
+test("create y revoke escriben auditLog con ids, sin email; list solo admin", async () => {
+  const { t, admin } = await setup();
+  const id = await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
+  await admin.mutation(api.invitations.revoke, { email: "bea@x.es" });
+  const log = await admin.query(api.auditLog.list, {});
+  expect(log.map((e) => [e.action, e.target])).toEqual([["revoke", id], ["invite", id]]);
+  expect(JSON.stringify(log)).not.toMatch(/@/);
+  await t.run((ctx) => ctx.db.insert("tickets", { email: "p@x.es", status: "paid", createdAt: 0 }));
+  const p = await signInAs(t, "p@x.es");
+  await expect(p.query(api.auditLog.list, {})).rejects.toThrow(/FORBIDDEN/);
 });

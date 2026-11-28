@@ -46,6 +46,15 @@ test("setEventWindow con startsAt >= endsAt → INVALID_WINDOW", async () => {
   const t = newTest();
   const admin = await signInAs(t, "jefa@upm.es");
   await expect(admin.mutation(api.settings.setEventWindow, { startsAt: 5, endsAt: 5 })).rejects.toThrow(/INVALID_WINDOW/);
+  await expect(admin.mutation(api.settings.setEventWindow, { startsAt: NaN, endsAt: 1 })).rejects.toThrow(/INVALID_WINDOW/);
+  await expect(admin.mutation(api.settings.setEventWindow, { startsAt: 1, endsAt: Infinity })).rejects.toThrow(/INVALID_WINDOW/);
+});
+
+test("setEventWindow escribe auditLog", async () => {
+  vi.stubEnv("ADMIN_EMAILS", "jefa@upm.es");
+  const admin = await signInAs(newTest(), "jefa@upm.es");
+  await admin.mutation(api.settings.setEventWindow, { startsAt: 1, endsAt: 2 });
+  expect(await admin.query(api.auditLog.list, {})).toMatchObject([{ action: "setEventWindow" }]);
 });
 
 test("eventWindow sin configurar → {}", async () => {

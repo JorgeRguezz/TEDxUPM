@@ -96,7 +96,7 @@ export function remaining(ms: number) {
 }
 
 // Alta en la lista de novedades: POST /api/subscribe (guarda el correo; el envío con Resend llegará más adelante).
-function Subscribe({ locale }: { locale: Locale }) {
+export function Subscribe({ locale }: { locale: Locale }) {
   const p = t[locale].subscribe;
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const submit = async (e: FormEvent<HTMLFormElement>) => {

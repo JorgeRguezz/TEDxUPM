@@ -1,5 +1,5 @@
 export type Locale = 'es' | 'en';
-export type Page = 'home' | 'partners';
+export type Page = 'home' | 'partners' | 'ponentes';
 
 export const event = {
   name: 'TEDxUniversidad Politécnica Madrid',
@@ -15,5 +15,6 @@ export const event = {
 };
 
 export const localeOf = (path: string): Locale => (path.split('/')[1] === 'en' ? 'en' : 'es');
-export const pageOf = (path: string): Page => (path.split('/')[2] === 'partners' ? 'partners' : 'home');
+export const pageOf = (path: string): Page => { const s = path.split('/')[2]; return s === 'partners' || s === 'ponentes' ? s : 'home'; };
+export const slugOf = (path: string) => path.split('/')[3] ?? '';
 export const href = (locale: Locale, page: Page = 'home') => `/${locale}/${page === 'home' ? '' : `${page}/`}`;

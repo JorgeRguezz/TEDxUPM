@@ -2,18 +2,20 @@
 // (la información comercial para partners no se publica).
 import type { Locale } from './event';
 
-export type Speaker = { name: string; photo?: string; linkedin?: string; topic: Record<Locale, string> };
+// PENDIENTE (Abril): escribir la bio de cada ponente (2–3 líneas, ES y EN) en `bio`. Cuando se sepan, añadir el título
+// de la charla en `talk` y el bloque del programa en `block` (1–4). Mientras falten, su página muestra «Por anunciar».
+export type Speaker = { slug: string; name: string; photo?: string; linkedin?: string; topic: Record<Locale, string>; bio?: Record<Locale, string>; talk?: Record<Locale, string>; block?: 1 | 2 | 3 | 4 };
 
 // ponytail: fotos pendientes de permiso de cada ponente; esta rama no se publica hasta tenerlo.
 export const speakers: Speaker[] = [
-  { name: 'José Manuel Arguijo', photo: '/img/ponentes/jose-manuel.webp', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
-  { name: 'Álvaro Marín Malumbres', photo: '/img/ponentes/alvaro.webp', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
-  { name: 'Clau «Quiero Ser Ingeniera»', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
-  { name: '', topic: { es: '', en: '' } }, // hueco vacío: completa la fila de 4 hasta el siguiente anuncio
+  { slug: 'jose-manuel-arguijo', name: 'José Manuel Arguijo', photo: '/img/ponentes/jose-manuel.webp', linkedin: 'https://www.linkedin.com/in/jos%C3%A9-manuel-arguijo-barrios-4bab93104/', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
+  { slug: 'alvaro-marin-malumbres', name: 'Álvaro Marín Malumbres', photo: '/img/ponentes/alvaro.webp', linkedin: 'https://www.linkedin.com/in/alvaro-marin-malumbres/', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
+  { slug: 'claudia-rebollo', name: 'Clau «Quiero Ser Ingeniera»', linkedin: 'https://www.linkedin.com/in/claudia-rebollo-bernabeu-45535425b/', topic: { es: 'Tema por anunciar', en: 'Topic to be announced' } },
+  { slug: '', name: '', topic: { es: '', en: '' } }, // hueco vacío: completa la fila de 4 hasta el siguiente anuncio
 ];
 
 type Slot = { time: string; place: 'hall' | 'aud' | 'desk'; title: Record<Locale, string>; sub?: Record<Locale, string>; end?: true };
-const block = (n: number): Record<Locale, string> => ({ es: `Bloque ${n} de charlas`, en: `Talks, block ${n}` });
+export const block = (n: number): Record<Locale, string> => ({ es: `Bloque ${n} de charlas`, en: `Talks, block ${n}` });
 
 export const program: Slot[] = [
   { time: '09:00 – 09:45', place: 'hall', title: { es: 'Acreditación, desayuno y visita a los stands', en: 'Check-in, breakfast and stands' } },

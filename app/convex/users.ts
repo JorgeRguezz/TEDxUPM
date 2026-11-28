@@ -3,7 +3,7 @@ import { components } from "./_generated/api";
 import { internalMutation } from "./_generated/server";
 import { normalizeEmail } from "./lib/email";
 import { roleValidator } from "./lib/roles";
-import { authedQuery } from "./lib/functions";
+import { adminMutation, authedQuery } from "./lib/functions";
 import { isAdminEmail, resolveEligibility } from "./lib/eligibility";
 
 const method = v.object({ name: v.literal("emailMagicLink"), profile: v.object({}) });
@@ -38,4 +38,14 @@ export const me = authedQuery({
   args: {},
   returns: v.object({ email: v.optional(v.string()), name: v.optional(v.string()), role: roleValidator }),
   handler: async (ctx) => ({ email: ctx.user.email, name: ctx.user.name, role: ctx.user.role }),
+});
+
+export const setRole = adminMutation({
+  args: { userId: v.id("users"), role: roleValidator },
+  returns: v.null(),
+  handler: async (ctx, { userId, role }) => {
+    if (userId === ctx.user._id) throw new ConvexError({ code: "SELF_ROLE_CHANGE" });
+    await ctx.db.patch(userId, { role });
+    return null;
+  },
 });

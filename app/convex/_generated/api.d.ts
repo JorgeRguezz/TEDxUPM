@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as invitations from "../invitations.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_eligibility from "../lib/eligibility.js";
 import type * as lib_email from "../lib/email.js";
@@ -25,6 +26,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  invitations: typeof invitations;
   "lib/access": typeof lib_access;
   "lib/eligibility": typeof lib_eligibility;
   "lib/email": typeof lib_email;

@@ -159,10 +159,11 @@ function link(rod: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
   rod.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, dir.subVectors(b, a).normalize());
 }
 
-function machine(scene: THREE.Scene) {
+// Construye la máquina sin añadirla a ninguna escena (la reutiliza la portada de la web final). `stone`: color de la bancada.
+export function buildMachine(stone = 0xbdb8ae) {
   const g = new THREE.Group();
-  const stoneM = new THREE.MeshStandardMaterial({ color: 0xbdb8ae, roughness: .85 });
-  const pit = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 1 });
+  const stoneM = new THREE.MeshStandardMaterial({ color: stone, roughness: .85 });
+  const pit = new THREE.MeshStandardMaterial({ color: stone === 0xbdb8ae ? 0x111111 : 0x050505, roughness: 1 });
   const iron = new THREE.MeshStandardMaterial({ color: RED, roughness: .42, metalness: .35 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: .5, metalness: .6 });
   const brass = new THREE.MeshStandardMaterial({ color: 0xb08d3c, roughness: .3, metalness: .85 });
@@ -249,11 +250,10 @@ function machine(scene: THREE.Scene) {
   g.scale.setScalar(.7); // la máquina real es más contenida que la sala: deja aire hasta los stands
   g.position.x = -.7; // centrada sobre su bancada
   g.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = o.receiveShadow = true; });
-  scene.add(g);
 
   const crankR = .9, end = new THREE.Vector3(), pin = new THREE.Vector3(), p1 = new THREE.Vector3(), p2 = new THREE.Vector3();
   const beamPoint = (x: number, out: THREE.Vector3) => out.set(x, 0, 0).applyEuler(beam.rotation).add(beam.position);
-  return (t: number) => {
+  const animate = (t: number) => {
     const ang = t * .9;
     wheel.rotation.z = -ang; crank.rotation.z = -ang;
     beam.rotation.z = Math.cos(ang) * .1;
@@ -267,6 +267,13 @@ function machine(scene: THREE.Scene) {
     const mid = beamPoint(-2, end).y; link(pumpRod, p1.set(-2.6, base + 1.4, -.4), p2.set(-2.6, mid, -.4));
     link(valve, p1.set(-3.25, base + 2.4, .75), p2.set(-3.25, mid - .2, .75));
   };
+  return { group: g, animate };
+}
+
+function machine(scene: THREE.Scene) {
+  const { group, animate } = buildMachine();
+  scene.add(group);
+  return animate;
 }
 
 // Stands a ambos lados de la sala, bajo la galería, mirando a la máquina.

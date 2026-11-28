@@ -19,6 +19,7 @@ export const create = adminMutation({
   handler: async (ctx, args) => {
     const email = normalizeEmail(args.email);
     if (!isEmail(email)) throw new ConvexError({ code: "INVALID_EMAIL" });
+    if (email === ctx.user.email && args.role !== ctx.user.role) throw new ConvexError({ code: "SELF_ROLE_CHANGE" });
     const existing = await byEmail(ctx, "invitations", email)
       .filter((q: any) => q.eq(q.field("status"), "active"))
       .first();

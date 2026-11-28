@@ -96,3 +96,9 @@ test("create sobre usuario existente cambia su rol", async () => {
   await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "staff" });
   expect((await bea.query(api.users.me, {})).role).toBe("staff");
 });
+
+test("create sobre tu propio email con otro rol → SELF_ROLE_CHANGE", async () => {
+  const { admin } = await setup();
+  await expect(admin.mutation(api.invitations.create, { email: "JEFA@upm.es", role: "attendee" })).rejects.toThrow(/SELF_ROLE_CHANGE/);
+  expect((await admin.query(api.users.me, {})).role).toBe("admin");
+});

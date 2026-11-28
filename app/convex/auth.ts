@@ -3,7 +3,11 @@ import { setupEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/s
 import { components, internal } from "./_generated/api";
 import { env } from "./_generated/server";
 
-const auth = setupConvexAuth({ component: components.auth });
+const auth = setupConvexAuth({
+  component: components.auth,
+  sessionMaxLifetimeSeconds: 7 * 24 * 3600,
+  refreshInactivityTimeoutSeconds: 24 * 3600,
+});
 export const { signOut, refreshSession, isAuthenticated } = auth;
 
 export const { sendEmailMagicLink, signInWithEmailMagicLink } = setupEmailMagicLink(auth, {
@@ -14,5 +18,5 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } = setupEmailMagicL
     apiKey: env.RESEND_API_KEY,
     from: `TEDxUniversidad Politecnica Madrid <${env.SENDER_EMAIL}>`,
   },
-  url: `${env.SITE_URL ?? "http://localhost:3000"}/sign-in-with-link`,
+  url: `${env.SITE_URL}/sign-in-with-link`,
 }).attachUserCallbacks({ createUser: internal.users.createUser, onSignIn: internal.users.onSignIn });

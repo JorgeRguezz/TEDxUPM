@@ -1,6 +1,7 @@
 "use client";
 
 import { useSendEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/react";
+import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 
@@ -21,6 +22,9 @@ export default function Login() {
       >
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
+        <p>
+          <Link href="/privacidad">Política de privacidad</Link>
+        </p>
         <button type="submit" disabled={pending}>
           Enviar enlace
         </button>

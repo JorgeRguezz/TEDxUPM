@@ -46,6 +46,15 @@ test("setEventWindow con startsAt >= endsAt → INVALID_WINDOW", async () => {
   const t = newTest();
   const admin = await signInAs(t, "jefa@upm.es");
   await expect(admin.mutation(api.settings.setEventWindow, { startsAt: 5, endsAt: 5 })).rejects.toThrow(/INVALID_WINDOW/);
+  await expect(admin.mutation(api.settings.setEventWindow, { startsAt: NaN, endsAt: 1 })).rejects.toThrow(/INVALID_WINDOW/);
+  await expect(admin.mutation(api.settings.setEventWindow, { startsAt: 1, endsAt: Infinity })).rejects.toThrow(/INVALID_WINDOW/);
+});
+
+test("setEventWindow escribe auditLog", async () => {
+  vi.stubEnv("ADMIN_EMAILS", "jefa@upm.es");
+  const admin = await signInAs(newTest(), "jefa@upm.es");
+  await admin.mutation(api.settings.setEventWindow, { startsAt: 1, endsAt: 2 });
+  expect(await admin.query(api.auditLog.list, {})).toMatchObject([{ action: "setEventWindow" }]);
 });
 
 test("eventWindow sin configurar → {}", async () => {
@@ -75,4 +84,33 @@ test("requireEventOpen: sin ventana pasa; fuera EVENT_CLOSED para attendee, admi
   await check("attendee", b + 1999);
   await expect(check("attendee", b + 2000)).rejects.toThrow(/EVENT_CLOSED/); // endsAt exclusive
   await check("admin", b + 5000);
+});
+
+test("sale de ADMIN_EMAILS con sesión abierta → REVOKED en la siguiente llamada", async () => {
+  vi.stubEnv("ADMIN_EMAILS", "jefa@upm.es");
+  const t = newTest();
+  const jefa = await signInAs(t, "jefa@upm.es");
+  vi.stubEnv("ADMIN_EMAILS", "");
+  await expect(jefa.query(api.users.me, {})).rejects.toThrow(/REVOKED/);
+});
+
+test("rol cambiado por invitations.create se ve al instante en me", async () => {
+  vi.stubEnv("ADMIN_EMAILS", "jefa@upm.es");
+  const t = newTest();
+  const admin = await signInAs(t, "jefa@upm.es");
+  await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
+  const bea = await signInAs(t, "bea@x.es");
+  await t.run(async (ctx) => {
+    const inv = (await ctx.db.query("invitations").collect()).find((i) => i.email === "bea@x.es")!;
+    await ctx.db.patch(inv._id, { role: "staff" }); // sin syncAccess: el rol efectivo sale de la elegibilidad
+  });
+  expect((await bea.query(api.users.me, {})).role).toBe("staff");
+});
+
+test("ticket pasado a refunded en la base de datos (sin syncAccess) → REVOKED", async () => {
+  const t = newTest();
+  const ticket = await t.run((ctx) => ctx.db.insert("tickets", { email: "luis@x.es", status: "paid", createdAt: 0 }));
+  const luis = await signInAs(t, "luis@x.es");
+  await t.run((ctx) => ctx.db.patch(ticket, { status: "refunded" }));
+  await expect(luis.query(api.users.me, {})).rejects.toThrow(/REVOKED/);
 });

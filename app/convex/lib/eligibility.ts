@@ -24,3 +24,12 @@ export async function resolveEligibility(
     .first();
   return ticket ? { role: "attendee" } : null;
 }
+
+/** The one place eligibility reaches the user row: `{ role, active }` or `revoked`. Returns the eligibility. */
+export async function syncAccess(ctx: MutationCtx, email: string) {
+  email = normalizeEmail(email);
+  const eligibility = await resolveEligibility(ctx, email);
+  const user = await ctx.db.query("users").withIndex("by_email", (q) => q.eq("email", email)).first();
+  if (user) await ctx.db.patch(user._id, eligibility ? { role: eligibility.role, status: "active" } : { status: "revoked" });
+  return eligibility;
+}

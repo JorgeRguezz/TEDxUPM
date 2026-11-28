@@ -56,3 +56,7 @@ regla 2 (BBVA no ha firmado): el logo no va a producción (tedxupm.vercel.app)
 ## Tests
 
 Los cuatro `grep`/`curl` de los criterios, lanzados después de `npm run build`.
+
+## Cerrado
+
+2026-11-28: cerrado sin construir. Lo hará otra persona y el equipo ha decidido otro enfoque. Fuera del roadmap.

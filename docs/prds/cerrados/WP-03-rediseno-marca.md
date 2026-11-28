@@ -30,3 +30,7 @@ Aplicar la dirección elegida en el portfolio de referencias: Ámsterdam como re
 ## Estado
 
 Esqueleto sin especificar. Pasa por la fase "fill" antes de construir. Nota: la Password Protection nativa de Vercel es de pago (Pro + add-on). Lo previsto es un middleware con basic auth.
+
+## Cerrado
+
+2026-11-28: cerrado sin construir. Lo hará otra persona y el equipo ha decidido otro enfoque. Fuera del roadmap.

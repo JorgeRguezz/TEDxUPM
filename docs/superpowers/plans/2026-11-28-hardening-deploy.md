@@ -31,7 +31,7 @@
 Responsable: equipo organizador de TEDxUniversidad Politecnica Madrid (contacto tedxupm@upm.es). Finalidad: darte acceso a la plataforma de asistentes. Datos: tu email (y el nombre si te invitamos). Encargados: Convex (base de datos, UE) y Resend (envío del enlace). Conservación: el registro de envío del email se borra a las 72 h; tu cuenta se conserva mientras exista la plataforma y puedes pedir su baja en cualquier momento. Derechos: acceso, rectificación, supresión y oposición escribiendo a tedxupm@upm.es; también puedes reclamar ante la AEPD.
 
 ## Tareas
-- [ ] **A. Convex** (F-02, F-03, F-05, F-07, F-08): `lib/eligibility.ts` (`syncAccess`), `users.ts`, `invitations.ts`, `settings.ts`, `auth.ts`, `crons.ts`, `auditLog.ts`, `schema.ts`. Tests (escribir primero): quitar de `ADMIN_EMAILS` y volver a entrar → rol de su invitación o `NOT_ELIGIBLE`; ticket pasado a `refunded` + `syncAccess` → `revoked`; revoke con ticket → `attendee`; `setEventWindow(NaN, 1)` → `INVALID_WINDOW`; `create`/`revoke` escriben `auditLog` sin email.
+- [x] **A. Convex** (F-02, F-03, F-05, F-07, F-08): `lib/eligibility.ts` (`syncAccess`), `users.ts`, `invitations.ts`, `settings.ts`, `auth.ts`, `crons.ts`, `auditLog.ts`, `schema.ts`. Tests (escribir primero): quitar de `ADMIN_EMAILS` y volver a entrar → rol de su invitación o `NOT_ELIGIBLE`; ticket pasado a `refunded` + `syncAccess` → `revoked`; revoke con ticket → `attendee`; `setEventWindow(NaN, 1)` → `INVALID_WINDOW`; `create`/`revoke` escriben `auditLog` sin email.
 - [x] **B. Next.js** (F-04, F-06, bug): `next.config.ts`, `src/app/page.tsx`, `src/app/privacidad/page.tsx`, `src/app/login/page.tsx`, `src/proxy.ts`. Verificar con `npm run build` y `curl -sI localhost:3000/login` (cabeceras) con `npm run start`.
 - [ ] **C. Docs:** `docs/security/SECURITY_POLICY.md` (sesiones 7 d / 24 h, limpieza 72 h, auditLog, setRole eliminado) y `docs/architecture/SYSTEM.md`.
 - [ ] **D. Revisión:** code-reviewer por tarea + `security-auditor` final (protocolo completo).
@@ -44,3 +44,4 @@ Responsable: equipo organizador de TEDxUniversidad Politecnica Madrid (contacto 
 ## Registro
 - 2026-11-28 · Plan creado. Limpieza de ramas hecha (borradas en remoto `feature/partners`, `feature/colabora-empresas`; `feature/backend` ya no existía).
 - 2026-11-28 · Tarea B hecha (cabeceras, /privacidad, fix users.me sin sesión). typecheck y build OK; curl confirma cabeceras y sin x-powered-by.
+- 2026-11-28 · `02ff433` · Tarea A: `syncAccess` en cada login/create/revoke, `setRole` eliminado, sesiones 7 d / 24 h, cron diario Resend 72 h (vía `internalMutation`: los crons no aceptan funciones de componente), `INVALID_WINDOW` con NaN/Infinity, tabla `auditLog` + `auditLog.list`. 31 tests OK, typecheck/build OK, `convex dev --once` OK.

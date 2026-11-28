@@ -32,3 +32,7 @@ Va con el sistema visual nuevo, y los pendientes solo pueden mostrarse detrás d
 ## Estado
 
 Esqueleto sin especificar. Pasa por la fase "fill" antes de construir.
+
+## Cerrado
+
+2026-11-28: cerrado sin construir. Lo hará otra persona y el equipo ha decidido otro enfoque. Fuera del roadmap.

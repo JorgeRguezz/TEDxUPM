@@ -1,12 +1,12 @@
 ---
 id: WP-09
 title: Base del backend
-status: skeleton
+status: done
 size: M
 depends_on: []
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 5
 tasks_total: 5
 issue: null
 subtitle: app/ Next.js + Convex

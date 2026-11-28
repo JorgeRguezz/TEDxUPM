@@ -42,8 +42,8 @@ graph TD
 | WP-06 | Pases QR + check-in | skeleton | 0/6 | M | WP-05 |  |
 | WP-07 | Directorio y grafo por escuela | skeleton | 0/7 | L | WP-05 | sí |
 | WP-08 | Acreditaciones automatizadas | skeleton | 0/4 | M | WP-06, WP-07 | sí |
-| WP-09 | Base del backend | skeleton | 0/5 | M | — | sí |
-| WP-10 | Login por email + roles y permisos | skeleton | 0/6 | M | WP-09 | sí |
+| WP-09 | Base del backend | done | 5/5 | M | — | sí |
+| WP-10 | Login por email + roles y permisos | done | 6/6 | M | WP-09 | sí |
 | WP-11 | Feed en directo | skeleton | 0/6 | M | WP-10 |  |
 | WP-12 | RGPD y privacidad | skeleton | 0/6 | M | WP-07, WP-11 |  |
 | WP-13 | Auditoría de seguridad pre-lanzamiento | skeleton | 0/4 | M | WP-06, WP-08, WP-11, WP-12 | sí |

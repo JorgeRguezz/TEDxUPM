@@ -1,12 +1,12 @@
 ---
 id: WP-10
 title: Login por email + roles y permisos
-status: skeleton
+status: done
 size: M
 depends_on: [WP-09]
 owner: null
 external: false
-tasks_done: 0
+tasks_done: 6
 tasks_total: 6
 issue: null
 subtitle: Enlace mágico (Convex Auth 2.x) · attendee, speaker, staff, admin

@@ -103,11 +103,20 @@ test("create sobre tu propio email con otro rol → SELF_ROLE_CHANGE", async () 
 test("create y revoke escriben auditLog con ids, sin email; list solo admin", async () => {
   const { t, admin } = await setup();
   const id = await admin.mutation(api.invitations.create, { email: "bea@x.es", role: "attendee" });
+  await signInAs(t, "bea@x.es");
+  const beaId = await t.run(async (ctx) => (await ctx.db.query("users").collect()).find((u) => u.email === "bea@x.es")!._id);
   await admin.mutation(api.invitations.revoke, { email: "bea@x.es" });
   const log = await admin.query(api.auditLog.list, {});
-  expect(log.map((e) => [e.action, e.target])).toEqual([["revoke", id], ["invite", id]]);
+  expect(log.map((e) => [e.action, e.target])).toEqual([["revoke", beaId], ["invite", id]]);
   expect(JSON.stringify(log)).not.toMatch(/@/);
   await t.run((ctx) => ctx.db.insert("tickets", { email: "p@x.es", status: "paid", createdAt: 0 }));
   const p = await signInAs(t, "p@x.es");
   await expect(p.query(api.auditLog.list, {})).rejects.toThrow(/FORBIDDEN/);
+});
+
+test("revoke de un email de ADMIN_EMAILS → ENV_ADMIN", async () => {
+  vi.stubEnv("ADMIN_EMAILS", "jefa@upm.es, otra@upm.es");
+  const t = newTest();
+  const admin = await signInAs(t, "jefa@upm.es");
+  await expect(admin.mutation(api.invitations.revoke, { email: "Otra@upm.es" })).rejects.toThrow(/ENV_ADMIN/);
 });

@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { env } from "./_generated/server";
 import { audit } from "./auditLog";
-import { syncAccess } from "./lib/eligibility";
+import { isAdminEmail, syncAccess } from "./lib/eligibility";
 import { isEmail, normalizeEmail } from "./lib/email";
 import { adminMutation, adminQuery } from "./lib/functions";
 import { roleValidator } from "./lib/roles";
@@ -13,7 +13,7 @@ const capacity = () => {
   return env.CAPACITY?.trim() && Number.isInteger(n) && n >= 0 ? n : undefined;
 };
 
-const byEmail = (ctx: { db: any }, table: "invitations" | "tickets", email: string) =>
+const byEmail = (ctx: { db: any }, table: "invitations" | "tickets" | "users", email: string) =>
   ctx.db.query(table).withIndex("by_email", (q: any) => q.eq("email", email));
 
 export const create = adminMutation({
@@ -62,13 +62,14 @@ export const revoke = adminMutation({
   handler: async (ctx, args) => {
     const email = normalizeEmail(args.email);
     if (email === ctx.user.email) throw new ConvexError({ code: "SELF_REVOKE" });
-    let target: string | undefined;
+    // ADMIN_EMAILS outranks invitations, so revoking would not take effect.
+    if (isAdminEmail(email)) throw new ConvexError({ code: "ENV_ADMIN" });
     for (const inv of await byEmail(ctx, "invitations", email).collect()) {
-      if (inv.status === "active") await ctx.db.patch((target = inv._id), { status: "revoked" });
+      if (inv.status === "active") await ctx.db.patch(inv._id, { status: "revoked" });
     }
     // A paid ticket keeps them as attendee; otherwise the account is revoked.
     await syncAccess(ctx, email);
-    await audit(ctx, ctx.user._id, "revoke", target);
+    await audit(ctx, ctx.user._id, "revoke", (await byEmail(ctx, "users", email).first())?._id);
     return null;
   },
 });

@@ -8,7 +8,7 @@ const app = defineApp({
   env: {
     RESEND_API_KEY: v.string(),
     SENDER_EMAIL: v.string(),
-    SITE_URL: v.optional(v.string()),
+    SITE_URL: v.string(),
     ADMIN_EMAILS: v.optional(v.string()),
     CAPACITY: v.optional(v.string()),
   },

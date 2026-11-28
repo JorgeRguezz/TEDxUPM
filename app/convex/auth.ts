@@ -18,5 +18,5 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } = setupEmailMagicL
     apiKey: env.RESEND_API_KEY,
     from: `TEDxUniversidad Politecnica Madrid <${env.SENDER_EMAIL}>`,
   },
-  url: `${env.SITE_URL ?? "http://localhost:3000"}/sign-in-with-link`,
+  url: `${env.SITE_URL}/sign-in-with-link`,
 }).attachUserCallbacks({ createUser: internal.users.createUser, onSignIn: internal.users.onSignIn });

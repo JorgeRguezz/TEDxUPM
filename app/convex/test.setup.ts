@@ -8,6 +8,7 @@ import schema from "./schema";
 // auth.ts reads these when it loads; the dev deployment has the real ones.
 process.env.RESEND_API_KEY ??= "re_test_key";
 process.env.SENDER_EMAIL ??= "auth@example.com";
+process.env.SITE_URL ??= "http://localhost:3000";
 process.env.CONVEX_CLOUD_URL ??= "https://convex.test"; // token issuer
 
 const modules = import.meta.glob("./**/*.ts");

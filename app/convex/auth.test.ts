@@ -54,3 +54,10 @@ test("segundo login conserva el rol; ADMIN_EMAILS lo sube a admin", async () => 
 test("me sin sesión lanza", async () => {
   await expect(newTest().query(api.users.me, {})).rejects.toThrow();
 });
+
+test("email tecleado con mayúsculas se guarda normalizado", async () => {
+  const t = newTest();
+  await t.run((ctx) => ctx.db.insert("invitations", { email: "ana@upm.es", role: "speaker", status: "active", invitedBy: null, createdAt: 0 }));
+  const ana = await signInAs(t, "Ana@UPM.es");
+  expect((await ana.query(api.users.me, {})).email).toBe("ana@upm.es");
+});

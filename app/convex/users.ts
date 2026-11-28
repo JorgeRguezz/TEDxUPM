@@ -1,8 +1,9 @@
-import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
-import { internalMutation, query } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { normalizeEmail } from "./lib/email";
+import { roleValidator } from "./lib/roles";
+import { authedQuery } from "./lib/functions";
 import { isAdminEmail, resolveEligibility } from "./lib/eligibility";
 
 const method = v.object({ name: v.literal("emailMagicLink"), profile: v.object({}) });
@@ -33,12 +34,8 @@ export const onSignIn = internalMutation({
   },
 });
 
-export const me = query({
+export const me = authedQuery({
   args: {},
-  handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    const user = userId && (await ctx.db.get(userId));
-    if (!user) throw new ConvexError({ code: "UNAUTHENTICATED" });
-    return { email: user.email, name: user.name, role: user.role };
-  },
+  returns: v.object({ email: v.optional(v.string()), name: v.optional(v.string()), role: roleValidator }),
+  handler: async (ctx) => ({ email: ctx.user.email, name: ctx.user.name, role: ctx.user.role }),
 });

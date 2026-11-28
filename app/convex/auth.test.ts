@@ -52,7 +52,7 @@ test("segundo login conserva el rol; ADMIN_EMAILS lo sube a admin", async () => 
 });
 
 test("me sin sesión lanza", async () => {
-  await expect(newTest().query(api.users.me, {})).rejects.toThrow();
+  await expect(newTest().query(api.users.me, {})).rejects.toThrow(/UNAUTHENTICATED/);
 });
 
 test("email tecleado con mayúsculas se guarda normalizado", async () => {

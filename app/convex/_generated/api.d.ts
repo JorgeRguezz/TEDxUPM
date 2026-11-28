@@ -9,9 +9,12 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as lib_access from "../lib/access.js";
 import type * as lib_eligibility from "../lib/eligibility.js";
 import type * as lib_email from "../lib/email.js";
+import type * as lib_functions from "../lib/functions.js";
 import type * as lib_roles from "../lib/roles.js";
+import type * as settings from "../settings.js";
 import type * as users from "../users.js";
 
 import type {
@@ -22,9 +25,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  "lib/access": typeof lib_access;
   "lib/eligibility": typeof lib_eligibility;
   "lib/email": typeof lib_email;
+  "lib/functions": typeof lib_functions;
   "lib/roles": typeof lib_roles;
+  settings: typeof settings;
   users: typeof users;
 }>;
 

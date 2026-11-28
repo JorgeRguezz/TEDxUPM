@@ -46,9 +46,9 @@ Producción: `react`, `react-dom`, `@fontsource/inter` (pesos 400–700). Desarr
 
 Proyecto aparte, con su propio `package.json`: Next.js 16.4 + Convex 1.51 (despliegue de desarrollo en la UE). La web Vite de arriba no se toca. Aún no está desplegado (falta el proyecto de Vercel para `app/`).
 
-- **Convex** (`app/convex/`): componentes `auth`, `authEmail` y `resend` (`convex.config.ts`). Roles `attendee | speaker | staff | admin`; funciones envueltas en `lib/functions.ts`, que usa `getCurrentUser` (en `lib/access.ts`; rechaza a los usuarios revocados). Invitaciones (crear, revocar, listar), `users.setRole` y ventana del evento en `settings`. El aforo (`CAPACITY`) cuenta entradas pagadas más invitaciones activas.
-- **Login**: enlace mágico por correo (`@convex-dev/auth` 2.1, 10 min, un solo uso, mismo navegador). Elegibilidad en `onSignIn`: `ADMIN_EMAILS`, invitación activa o entrada pagada; si no, `NOT_ELIGIBLE` y se deshace el alta.
-- **Next.js** (`app/src/`): cookies httpOnly (`secure` en producción), rutas `/auth/signin|refresh|signout`, `proxy.ts` y páginas `/login`, `/sign-in-with-link` y `/`.
+- **Convex** (`app/convex/`): componentes `auth`, `authEmail` y `resend` (`convex.config.ts`). Roles `attendee | speaker | staff | admin`; funciones envueltas en `lib/functions.ts`, que usa `getCurrentUser` (en `lib/access.ts`): en cada llamada recalcula la elegibilidad (`ADMIN_EMAILS` > invitación activa > entrada pagada), rechaza con `REVOKED` a quien ya no la tenga y usa su rol como rol efectivo. `syncAccess` (`lib/eligibility.ts`) la guarda en la fila del usuario al entrar, invitar y revocar. Invitaciones (crear, revocar, listar; el rol solo cambia invitando de nuevo, no hay `setRole`), ventana del evento en `settings`, registro de acciones de admin en `auditLog` (solo ids) y cron diario (`crons.ts`) que borra a las 72 h los envíos guardados por Resend. El aforo (`CAPACITY`) cuenta entradas pagadas más invitaciones activas.
+- **Login**: enlace mágico por correo (`@convex-dev/auth` 2.1, 10 min, un solo uso, mismo navegador). Sesión de 7 días como máximo, caduca tras 24 h sin uso. Elegibilidad también en `onSignIn`: `ADMIN_EMAILS`, invitación activa o entrada pagada; si no, `NOT_ELIGIBLE` y se deshace el alta.
+- **Next.js** (`app/src/`): cookies httpOnly (`secure` en producción), rutas `/auth/signin|refresh|signout`, `proxy.ts` y páginas `/login`, `/sign-in-with-link`, `/privacidad` (borrador pendiente de aprobación del equipo) y `/`.
 - **Pendiente**: la tabla `tickets` la rellena WP-05 (pasarela sin decidir); dominio de Resend y textos de correo en WP-17.
 
 ### Cómo se ejecuta
@@ -61,7 +61,7 @@ npm test           # vitest + convex-test
 npm run typecheck && npm run build
 ```
 
-Variables de Convex (solo nombres; los valores nunca van al repo): `RESEND_API_KEY`, `SENDER_EMAIL`, y opcionales `SITE_URL`, `ADMIN_EMAILS`, `CAPACITY`. En producción hay que fijar `SITE_URL` (si falta, cae a localhost).
+Variables de Convex (solo nombres; los valores nunca van al repo): `RESEND_API_KEY`, `SENDER_EMAIL`, `SITE_URL` (obligatorias) y opcionales `ADMIN_EMAILS`, `CAPACITY`. En Vercel, `CONVEX_DEPLOY_KEY` va solo en el entorno *Production*, nunca en *Preview*.
 
 ## Lo que vendrá (no existe)
 

@@ -37,10 +37,16 @@ Antes de lanzar cualquier formulario real:
 
 ## Backend de acceso (`app/`)
 
-- Sesión: cookies httpOnly (`secure` en producción), enlace mágico de un solo uso, 10 min y mismo navegador. Límites de la librería: 5 por dirección y 20 por IP.
-- Elegibilidad: solo entra quien es `ADMIN_EMAILS`, tiene invitación activa o entrada pagada; el resto recibe `NOT_ELIGIBLE`. Los correos se normalizan. La sesión de la librería puede seguir existiendo, pero toda función protegida de Convex rechaza a un usuario revocado con `REVOKED`; revocar a alguien con entrada pagada lo baja a `attendee`. Nadie puede cambiarse el rol ni revocarse a sí mismo.
+- Sesión: cookies httpOnly (`secure` en producción), enlace mágico de un solo uso, 10 min y mismo navegador. Límites de la librería: 5 por dirección y 20 por IP. La sesión dura como máximo 7 días y caduca tras 24 h sin uso.
+- Elegibilidad (por prioridad): `ADMIN_EMAILS` > invitación activa > entrada pagada; el resto recibe `NOT_ELIGIBLE`. Los correos se normalizan. El acceso se recalcula en cada llamada (`getCurrentUser`): si alguien deja de ser elegible (sale de `ADMIN_EMAILS`, se revoca su invitación, se reembolsa su entrada), su sesión abierta recibe `REVOKED` en la siguiente llamada, y su rol efectivo es siempre el de la elegibilidad. Revocar a alguien con entrada pagada lo baja a `attendee`; no se puede revocar a un email de `ADMIN_EMAILS` (`ENV_ADMIN`: hay que quitarlo de la variable). Nadie puede cambiarse el rol ni revocarse a sí mismo.
+- Roles: `users.setRole` se eliminó; el rol solo cambia con una invitación (`invitations.create` con otro rol).
+- Registro de acciones de admin: tabla `auditLog` (invitar, revocar, ventana del evento) con ids de usuario/invitación, nunca emails. Consulta `auditLog.list` (solo admin, últimas 200).
+- Correos enviados: el componente Resend guarda cada envío (con el destinatario); un cron diario (`app/convex/crons.ts`) los borra a las 72 h.
 - Secretos (`RESEND_API_KEY`, etc.): en las variables de Convex y de Vercel, nunca en el repo. Los datos personales (correos) no se registran en logs.
-- Cuentas de Convex y Resend provisionales (personales): migrar a cuentas de TEDx antes de producción y fijar `SITE_URL`.
+- `SITE_URL` es obligatoria (el despliegue falla sin ella; ya no cae a localhost).
+- `CONVEX_DEPLOY_KEY` solo en el entorno *Production* de Vercel, nunca en *Preview* (una preview desplegaría a producción).
+- `/privacidad` es un borrador pendiente de aprobación del equipo.
+- Cuentas de Convex y Resend provisionales (personales): migrar a cuentas de TEDx antes de producción.
 
 ## Pagos y entradas (futuro, WP-05/06)
 

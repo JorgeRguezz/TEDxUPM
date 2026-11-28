@@ -8,7 +8,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import artwork from '../assets/wordmark.json';
 import { buildMachine } from './hall3d';
 
-export type Transition = 'despiece' | 'fundido';
 export type Explorable = 'hall' | 'aud';
 
 const RED = 0xeb0028;
@@ -54,7 +53,7 @@ function fit(r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera, canvas: HTMLC
 type Hall = { scene: THREE.Scene; morph: (p: number) => void; bounds: Bounds; start: [THREE.Vector3, THREE.Vector3] };
 type Bounds = { x: number; z: number; zMin?: number; block?: [number, number] };
 
-function makeHall(mode: Transition): Hall {
+function makeHall(): Hall {
   const W = 20, L = 26, G = 3.2, FLOOR1 = 5.5, TOP = 10.5;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0); scene.fog = new THREE.Fog(0, 16, 46);
   const stone = mat(0x6d6b67), dark = mat(0x1a1a1a), wall = mat(0x2a2a2a);
@@ -77,129 +76,125 @@ function makeHall(mode: Transition): Hall {
   M.scale.setScalar(.7); M.position.x = -.7; scene.add(M); M.updateMatrixWorld(true);
   const base = M.children.slice(0, 3), body = M.children.slice(3);
   const bodyMeshes: THREE.Mesh[] = []; body.forEach(o => o.traverse(m => { if (m instanceof THREE.Mesh) bodyMeshes.push(m); }));
-  const bodyMats = new Set(bodyMeshes.map(m => m.material as THREE.MeshStandardMaterial));
-
-  // La X de pie sobre la bancada: sólida (fundido) o en 5 piezas (despiece).
+  
+  // La X de pie sobre la bancada, en sus 5 piezas (4 brazos y el rombo central).
   const BASE_TOP = .8 * .7, XS = 4.2;
   const xMat = new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: .18, roughness: .45, metalness: .35 });
   const X = new THREE.Group(); X.position.set(0, BASE_TOP + .46 * XS, 0); X.scale.setScalar(XS); scene.add(X);
   const extrude = (pts: [number, number][]) => { const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: .12, bevelEnabled: false }); g.translate(0, 0, -.06); return g; };
-  const solid = new THREE.Mesh(extrude(X_PTS), xMat); solid.castShadow = true; X.add(solid);
   const PIECES: [number, number][][] = [[[4, 4], [32, 4], [50, 34], [34, 50]], [[68, 4], [96, 4], [66, 50], [50, 34]], [[66, 50], [96, 96], [68, 96], [50, 66]], [[34, 50], [50, 66], [32, 96], [4, 96]], [[50, 34], [66, 50], [50, 66], [34, 50]]];
   const pieces = PIECES.map(pts => {
     const g = extrude(pts), c = new THREE.Vector3(); g.computeBoundingBox(); g.boundingBox!.getCenter(c); g.translate(-c.x, -c.y, 0);
-    const m = new THREE.Mesh(g, xMat); m.position.copy(c); m.userData.home = c.clone(); m.castShadow = true; m.visible = false; X.add(m); return m;
+    const m = new THREE.Mesh(g, xMat); m.position.copy(c); m.userData.home = c.clone(); m.castShadow = true; X.add(m); return m;
   });
 
-  let morph: (p: number) => void;
-  if (mode === 'despiece') {
-    // Despiece continuo: un solo movimiento, sin fases ni saltos. Cada pieza de la máquina sale del brazo de la X
-    // que le corresponde y viaja en línea recta hasta su sitio mientras crece; el brazo mengua a la vez, al ritmo de
-    // las piezas que le quedan. Tramos largos y solapados con curva suave de entrada y salida.
-    solid.visible = false;
-    X.updateMatrixWorld(true);
-    const armAt = pieces.map(m => M.worldToLocal(X.localToWorld((m.userData.home as THREE.Vector3).clone())));
-    const mc = new THREE.Vector3(); new THREE.Box3().setFromObject(M).getCenter(mc); M.worldToLocal(mc);
-    const smooth = (t: number) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // entrada y salida suaves
-    const parts = body.map(o => {
-      const pos = o.position.clone(), dx = pos.x - mc.x, dy = pos.y - mc.y;
-      const arm = Math.abs(dx) < 1.2 && Math.abs(dy) < 1 ? 4 : dy >= 0 ? (dx < 0 ? 0 : 1) : (dx < 0 ? 3 : 2);
-      return { o, pos, scl: o.scale.clone(), arm, from: armAt[arm].clone(), order: 0, t: 0 };
+  // Despiece continuo: un solo movimiento, sin fases ni saltos. Cada pieza de la máquina sale del brazo de la X
+  // que le corresponde y viaja en línea recta hasta su sitio mientras crece; el brazo mengua a la vez, al ritmo de
+  // las piezas que le quedan. Tramos largos y solapados con curva suave de entrada y salida.
+  X.updateMatrixWorld(true);
+  const armAt = pieces.map(m => M.worldToLocal(X.localToWorld((m.userData.home as THREE.Vector3).clone())));
+  const mc = new THREE.Vector3(); new THREE.Box3().setFromObject(M).getCenter(mc); M.worldToLocal(mc);
+  const smooth = (t: number) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // entrada y salida suaves
+  const parts = body.map(o => {
+    const pos = o.position.clone(), dx = pos.x - mc.x, dy = pos.y - mc.y;
+    const arm = Math.abs(dx) < 1.2 && Math.abs(dy) < 1 ? 4 : dy >= 0 ? (dx < 0 ? 0 : 1) : (dx < 0 ? 3 : 2);
+    return { o, pos, scl: o.scale.clone(), arm, from: armAt[arm].clone(), order: 0, t: 0 };
+  });
+  parts.sort((a, b) => a.pos.y - b.pos.y).forEach((pt, i, all) => { pt.order = i / all.length; });
+  const byArm = [0, 1, 2, 3, 4].map(a => parts.filter(pt => pt.arm === a));
+  const morph = (p: number) => {
+    base.forEach(o => { o.visible = true; });
+    for (const pt of parts) {
+      const t = smooth(clamp01((p - .02 - pt.order * .38) / .6)); pt.t = t; pt.o.visible = t > .001;
+      pt.o.position.lerpVectors(pt.from, pt.pos, t);
+      pt.o.scale.copy(pt.scl).multiplyScalar(Math.max(.001, .25 + .75 * t));
+    }
+    pieces.forEach((m, i) => {
+      const left = byArm[i].length ? 1 - byArm[i].reduce((a, pt) => a + pt.t, 0) / byArm[i].length : 1 - smooth(clamp01(p / .7));
+      m.visible = left > .01; m.position.copy(m.userData.home as THREE.Vector3); m.scale.setScalar(Math.max(.001, left));
     });
-    parts.sort((a, b) => a.pos.y - b.pos.y).forEach((pt, i, all) => { pt.order = i / all.length; });
-    const byArm = [0, 1, 2, 3, 4].map(a => parts.filter(pt => pt.arm === a));
-    morph = p => {
-      base.forEach(o => { o.visible = true; });
-      for (const pt of parts) {
-        const t = smooth(clamp01((p - .02 - pt.order * .38) / .6)); pt.t = t; pt.o.visible = t > .001;
-        pt.o.position.lerpVectors(pt.from, pt.pos, t);
-        pt.o.scale.copy(pt.scl).multiplyScalar(Math.max(.001, .25 + .75 * t));
-      }
-      pieces.forEach((m, i) => {
-        const left = byArm[i].length ? 1 - byArm[i].reduce((a, pt) => a + pt.t, 0) / byArm[i].length : 1 - smooth(clamp01(p / .7));
-        m.visible = left > .01; m.position.copy(m.userData.home as THREE.Vector3); m.scale.setScalar(Math.max(.001, left));
-      });
-    };
-  } else {
-    // Fundido: la X se derrite en un charco con el aura roja del pie y la máquina sale de él de abajo arriba.
-    const U = { uMelt: { value: 0 }, uCut: { value: 100 } };
-    xMat.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, U);
-      sh.vertexShader = 'uniform float uMelt;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float h = (transformed.y + .46) / .92, m = clamp(uMelt * (1.4 - h * .4), 0., 1.);
-        transformed.y = -.46 + (transformed.y + .46) * (1. - m); transformed.x *= 1. + m * .45; transformed.z *= 1. + m * 7.;`);
-    };
-    xMat.customProgramCacheKey = () => 'melt';
-    bodyMats.forEach(mm => {
-      mm.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, U);
-        sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWY = (modelMatrix * vec4(transformed, 1.)).y;');
-        sh.fragmentShader = 'uniform float uCut;\nvarying float vWY;\n' + sh.fragmentShader
-          .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (vWY > uCut) discard;\n float hot = smoothstep(1.1, 0., uCut - vWY);')
-          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.75, .12, .12) * hot * 1.6;');
-      };
-      mm.customProgramCacheKey = () => 'cut';
-    });
-    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-    const g2 = cv.getContext('2d')!, grd = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grd.addColorStop(0, 'rgba(190,30,30,1)'); grd.addColorStop(.55, 'rgba(190,30,30,.35)'); grd.addColorStop(1, 'rgba(190,30,30,0)'); g2.fillStyle = grd; g2.fillRect(0, 0, 256, 256);
-    const auraTex = new THREE.CanvasTexture(cv);
-    const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: auraTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-    aura.scale.set(16, 11, 1); aura.position.set(0, 2.6, -1.2); scene.add(aura);
-    const floorAura = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: auraTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-    floorAura.rotation.x = -Math.PI / 2; floorAura.scale.set(16, 9, 1); floorAura.position.y = BASE_TOP + .02; scene.add(floorAura);
-    const TOP_M = 5.6;
-    morph = p => {
-      const melt = range(p, 0, .45), rise = range(p, .4, 1);
-      U.uMelt.value = melt; solid.visible = melt < .98; xMat.emissiveIntensity = .18 + melt * .8;
-      const a = Math.sin(clamp01(p) * Math.PI); aura.material.opacity = .55 * a; floorAura.material.opacity = .7 * a;
-      body.forEach(o => { o.visible = rise > 0; });
-      U.uCut.value = rise >= 1 ? 100 : BASE_TOP + rise * (TOP_M - BASE_TOP);
-    };
-  }
+  };
   return { scene, morph, bounds: { x: W / 2 - 1, z: L / 2 - 1, block: [5.2, 2.6] }, start: [new THREE.Vector3(0, 1.7, 11), new THREE.Vector3(0, 2.4, 0)] };
 }
 
-/* ── Salón de actos (orientativo hasta tener planos): gradas en arco, alfombra roja y las letras TEDx de escenario ── */
+/* ── Salón de actos de la ETSII, según fotos: paredes de lamas de madera clara, gradas en abanico con butacas granate
+   y brazos de madera, suelo claro, escenario bajo de madera con postes dorados y cordón rojo, mesa presidencial, atril,
+   banderas, pantalla grande, techo blanco con bandas de luz curvas y cabina al fondo. Medidas: estimadas.
+   Montaje TEDx encima: alfombra roja redonda y las letras TEDx de escenario. ── */
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!;
+  g.fillStyle = '#4c4c4c'; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 32) { g.fillStyle = `rgba(${y % 64 ? '255,255,255' : '0,0,0'},.06)`; g.fillRect(0, y, 512, 32); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y, 512, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
 function makeAud(name: [string, string]) {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020202); scene.fog = new THREE.Fog(0x020202, 18, 40);
-  const W = 22, D = 24, H = 9, cz = -D / 2 + 3.6;
-  const floorM = mat(0x262626), wallM = mat(0x2c2c2c), seatM = mat(0x6a1020, { roughness: .9 }), wood = mat(0x2b2622, { roughness: .6 });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020202); scene.fog = new THREE.Fog(0x020202, 20, 44);
+  const W = 24, D = 26, H = 10, sz = -D / 2 + 4.2; // sz: centro del escenario
+  const woodTex = woodTexture();
+  const wallTex = (rx: number, ry: number) => { const t = woodTex.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return t; };
+  const wall = (w: number, h: number) => new THREE.MeshStandardMaterial({ map: wallTex(w / 4, h / 4), roughness: .7 });
+  const floorM = mat(0x3a3a3a, { roughness: .35 }), stageM = new THREE.MeshStandardMaterial({ map: wallTex(4, 2), color: 0x808080, roughness: .45 });
+  // Sin color (como la sala de la máquina y la ETSII): grises; el rojo solo en las letras TEDx y la alfombra.
+  const seatM = mat(0x333333, { roughness: .9 }), armM = mat(0x555555, { roughness: .6 }), white = mat(0x555555, { roughness: .95 }), gold = mat(0x8a8a8a, { roughness: .3, metalness: .8 }), darkWood = mat(0x1e1e1e, { roughness: .5 });
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorM); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
-  scene.add(box(W, H, .3, wallM, 0, H / 2, -D / 2), box(.3, H, D, wallM, -W / 2, H / 2, 0), box(.3, H, D, wallM, W / 2, H / 2, 0), box(W, H, .3, wallM, 0, H / 2, D / 2));
-  scene.add(box(14, .8, 6, wood, 0, .4, -D / 2 + 3.3));
-  const carpet = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .03, 48), mat(RED, { roughness: .95 })); carpet.position.set(0, .82, cz); carpet.receiveShadow = true; scene.add(carpet);
-  // Letras de escenario: el logotipo TEDx real (mismos trazados que TedxMark) extruido, y el nombre en blanco.
+  // Paredes de madera y techo blanco con bandas de luz curvas
+  scene.add(box(W, H, .3, wall(W, H), 0, H / 2, -D / 2), box(.3, H, D, wall(D, H), -W / 2, H / 2, 0), box(.3, H, D, wall(D, H), W / 2, H / 2, 0), box(W, H, .3, wall(W, H), 0, H / 2, D / 2));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), white); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+  const lightM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .35 });
+  for (let i = 0; i < 6; i++) { const band = new THREE.Mesh(new THREE.TorusGeometry(10 + i * 2.2, .08, 6, 48, 1.2), lightM); band.rotation.x = Math.PI / 2; band.rotation.z = Math.PI / 2 - .6; band.position.set(0, H - .15, sz); scene.add(band); }
+  // Cabina de control al fondo, en alto
+  scene.add(box(10, 2.2, .2, mat(0x101010, { roughness: .2, metalness: .3 }), 0, H - 2.6, D / 2 - .2), box(10.4, .2, 1.6, white, 0, H - 3.8, D / 2 - .9));
+  // Escenario bajo de madera, con su peldaño claro
+  scene.add(box(16, .55, 6.6, stageM, 0, .275, sz), box(16, .25, .6, floorM, 0, .125, sz + 3.6));
+  // Postes dorados con cordón rojo delante del escenario
+  const ropeM = mat(0x3a3a3a, { roughness: .8 });
+  for (let i = 0; i <= 8; i++) { const x = -7.5 + i * 1.875; const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 10), gold); post.position.set(x, .5, sz + 4.3); scene.add(post); const ball = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), gold); ball.position.set(x, 1.02, sz + 4.3); scene.add(ball);
+    if (i < 8) { const rope = new THREE.Mesh(new THREE.TorusGeometry(.94, .02, 5, 16, Math.PI), ropeM); rope.rotation.z = Math.PI; rope.position.set(x + .94, .98, sz + 4.3); scene.add(rope); } }
+  // Mesa presidencial, atril, banderas y pantalla grande (lo que hay en el salón real)
+  scene.add(box(5, .75, 1, darkWood, 4.2, .55 + .375, sz - 1.6), box(.6, 1.2, .5, darkWood, 6.9, .55 + .6, sz - .2));
+  for (const [x, c] of [[7.6, 0x4a4a4a], [7.9, 0x5a5a5a], [8.2, 0x3a3a3a]] as [number, number][]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 2.6, 6), gold); pole.position.set(x, .55 + 1.3, sz - 2.4); scene.add(pole); scene.add(box(.04, 1.1, .7, mat(c, { roughness: .9 }), x, .55 + 1.95, sz - 2.05)); }
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 4.2), new THREE.MeshStandardMaterial({ color: 0x777777, emissive: 0xffffff, emissiveIntensity: .08 }));
+  screen.position.set(-5.2, 6.2, -D / 2 + .2); scene.add(screen);
+  // Montaje TEDx: alfombra roja redonda y las letras de escenario (logotipo real extruido) con el nombre en blanco
+  const carpet = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, .03, 48), mat(RED, { roughness: .95 })); carpet.position.set(-1.2, .57, sz); carpet.receiveShadow = true; scene.add(carpet);
   const paths = artwork.letters.filter(l => l.red).map((l, i) => `<path d="${l.d}"${i === 3 ? ' transform="translate(132.75 -9.1) scale(.58)"' : ''}/>`).join('');
   const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg">${paths}</svg>`).paths.flatMap(pa => SVGLoader.createShapes(pa));
   const tg = new THREE.ExtrudeGeometry(shapes, { depth: 14, bevelEnabled: false }); tg.scale(1, -1, 1); tg.computeVertexNormals(); tg.center();
   const tedx = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: .3, roughness: .45, side: THREE.DoubleSide }));
-  tedx.scale.setScalar(.016); tedx.position.set(-2.4, 2.1, -D / 2 + 1.6); tedx.castShadow = true; scene.add(tedx);
+  tedx.scale.setScalar(.014); tedx.position.set(-3.4, 1.6, sz - 2.7); tedx.castShadow = true; scene.add(tedx);
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const c2 = cv.getContext('2d')!;
   const nameTex = new THREE.CanvasTexture(cv); nameTex.colorSpace = THREE.SRGBColorSpace;
   const draw = () => { c2.clearRect(0, 0, 1024, 256); c2.fillStyle = '#fff'; c2.font = '600 92px Inter, Arial, sans-serif'; c2.textBaseline = 'middle'; c2.fillText(name[0], 8, 72); c2.fillText(name[1], 8, 184); nameTex.needsUpdate = true; };
   draw(); document.fonts.ready.then(draw);
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true })); label.position.set(2.85, 2.1, -D / 2 + 1.75); scene.add(label);
-  // Gradas: butacas instanciadas (una llamada de dibujo) sobre peldaños en sector de corona.
-  const rows = 9, per = 22, chair = mergeGeometries([new THREE.BoxGeometry(.5, .14, .46).translate(0, -.02, 0), new THREE.BoxGeometry(.5, .62, .08).translate(0, .26, -.22), new THREE.BoxGeometry(.06, .4, .4).translate(-.26, -.2, 0), new THREE.BoxGeometry(.06, .4, .4).translate(.26, -.2, 0)]);
-  const seats = new THREE.InstancedMesh(chair, seatM, rows * per), o = new THREE.Object3D(); let k = 0;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(3.8, .95), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true })); label.position.set(.6, 1.6, sz - 2.6); scene.add(label);
+  // Gradas en abanico: butacas granate con brazos de madera (instanciadas) sobre peldaños; pasillo con escalones a la izquierda
+  const rows = 11, per = 26, cz = sz + 1.5;
+  const seatG = mergeGeometries([new THREE.BoxGeometry(.5, .14, .46).translate(0, -.02, 0), new THREE.BoxGeometry(.5, .66, .1).translate(0, .28, -.22)]);
+  const armG = mergeGeometries([new THREE.BoxGeometry(.06, .42, .46).translate(-.28, -.15, 0), new THREE.BoxGeometry(.06, .42, .46).translate(.28, -.15, 0)]);
+  const seats = new THREE.InstancedMesh(seatG, seatM, rows * per), arms = new THREE.InstancedMesh(armG, armM, rows * per), o = new THREE.Object3D(); let k = 0;
+  const stepM = mat(0x353535, { roughness: .5 });
   for (let r = 0; r < rows; r++) {
-    const rad = 6 + r * .95, y = .4 + r * .38;
-    for (let i = 0; i < per; i++) { const a = -.62 + (1.24 * i) / (per - 1); o.position.set(Math.sin(a) * rad, Math.abs(a) < .05 ? -10 : y, cz + Math.cos(a) * rad); o.lookAt(0, y, cz); o.updateMatrix(); seats.setMatrixAt(k++, o.matrix); }
+    const rad = 7.2 + r * .9, y = .42 + r * .34;
+    for (let i = 0; i < per; i++) {
+      const a = -.72 + (1.44 * i) / (per - 1), aisle = Math.abs(a + .5) < .04;
+      o.position.set(Math.sin(a) * rad, aisle ? -10 : y, cz + Math.cos(a) * rad); o.lookAt(0, y, cz); o.updateMatrix();
+      seats.setMatrixAt(k, o.matrix); arms.setMatrixAt(k++, o.matrix);
+    }
     if (r) {
-      const ri = rad - .5, ro = ri + 1, sh = new THREE.Shape(), A = .7;
-      for (let i = 0; i <= 24; i++) { const a = -A + (2 * A * i) / 24, p: [number, number] = [Math.sin(a) * ro, -Math.cos(a) * ro]; i ? sh.lineTo(...p) : sh.moveTo(...p); }
-      for (let i = 24; i >= 0; i--) { const a = -A + (2 * A * i) / 24; sh.lineTo(Math.sin(a) * ri, -Math.cos(a) * ri); }
-      const step = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .38 * r, bevelEnabled: false }), floorM); step.rotation.x = -Math.PI / 2; step.position.z = cz; step.receiveShadow = true; scene.add(step);
+      const ri = rad - .45, ro = ri + .9, sh = new THREE.Shape(), A = .78;
+      for (let i = 0; i <= 28; i++) { const a = -A + (2 * A * i) / 28, p: [number, number] = [Math.sin(a) * ro, -Math.cos(a) * ro]; i ? sh.lineTo(...p) : sh.moveTo(...p); }
+      for (let i = 28; i >= 0; i--) { const a = -A + (2 * A * i) / 28; sh.lineTo(Math.sin(a) * ri, -Math.cos(a) * ri); }
+      const step = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .34 * r, bevelEnabled: false }), stepM); step.rotation.x = -Math.PI / 2; step.position.z = cz; step.receiveShadow = true; scene.add(step);
     }
   }
-  seats.castShadow = seats.receiveShadow = true; scene.add(seats);
-  scene.add(box(W, 3.04, 4.6, floorM, 0, 1.52, D / 2 - 2.3)); // pasillo trasero, por donde se camina al recorrer
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, .7));
-  const fill = new THREE.DirectionalLight(0xffffff, .8); fill.position.set(-4, 8, 12); scene.add(fill);
-  const spot = new THREE.SpotLight(0xffffff, 260, 30, .32, .5, 2); spot.position.set(0, H - .4, -D / 2 + 9); spot.target = carpet; spot.castShadow = true; scene.add(spot);
-  const back = new THREE.PointLight(RED, 10, 10, 2); back.position.set(-2.4, 1.2, -D / 2 + 3); scene.add(back);
-  return { scene, target: new THREE.Vector3(0, 1.2, cz - 4.8), bounds: { x: W / 2 - 1, z: D / 2 - .6, zMin: D / 2 - 4.4 } as Bounds, start: [new THREE.Vector3(0, 4.75, D / 2 - 2.4), new THREE.Vector3(0, 1.4, cz)] as [THREE.Vector3, THREE.Vector3] };
+  seats.castShadow = seats.receiveShadow = arms.castShadow = true; scene.add(seats, arms);
+  scene.add(box(W, 3.8, 4, stepM, 0, 1.9, D / 2 - 2)); // pasillo trasero, por donde se camina al recorrer
+  // Luz cálida de sala + foco sobre la alfombra
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1a1a, .8));
+  const fill = new THREE.DirectionalLight(0xffffff, .95); fill.position.set(-6, 14, 12); fill.castShadow = !small(); scene.add(fill);
+  const spot = new THREE.SpotLight(0xffffff, 320, 30, .36, .5, 2); spot.position.set(-1.2, H - .4, sz + 6); spot.target = carpet; scene.add(spot);
+  const back = new THREE.PointLight(RED, 8, 9, 2); back.position.set(-3.4, 1.2, sz - 1.8); scene.add(back);
+  return { scene, target: new THREE.Vector3(0, 1.6, sz - .5), bounds: { x: W / 2 - 1, z: D / 2 - .6, zMin: D / 2 - 3.8 } as Bounds, start: [new THREE.Vector3(0, 5.5, D / 2 - 2), new THREE.Vector3(-1, 1.4, sz)] as [THREE.Vector3, THREE.Vector3] };
 }
 
 /* ── Exterior de la ETSII como maqueta blanca (Palacio de las Artes y la Industria). Según fotos y vista aérea:
@@ -267,8 +262,8 @@ function loop(el: Element, frame: (dt: number) => void) {
 }
 
 // Portada: sala fijada mientras se hace scroll; la X se transforma (0–72 %) y el plano final se queda quieto un tramo.
-export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, mode: Transition, onStep: (step: 0 | 1 | -1) => void) {
-  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(50, 1, .1, 120), hall = makeHall(mode), target = new THREE.Vector3(0, 2.4, 0);
+export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onStep: (step: 0 | 1 | -1) => void) {
+  const r = renderer(canvas), cam = new THREE.PerspectiveCamera(50, 1, .1, 120), hall = makeHall(), target = new THREE.Vector3(0, 2.4, 0);
   const resize = () => fit(r, cam, canvas, 50); addEventListener('resize', resize); resize();
   let shown = -1, lastStep = 9;
   const stop = loop(section, dt => {
@@ -288,15 +283,15 @@ export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, mode:
 export function mountWindow(canvas: HTMLCanvasElement, which: 'aud' | 'etsii', name: [string, string]) {
   const r = renderer(canvas), cam = new THREE.PerspectiveCamera(which === 'aud' ? 50 : 32, 1, .1, 1500);
   const w = which === 'aud' ? makeAud(name) : makeEtsii();
-  const [radius, height] = which === 'aud' ? [18, 5.6] : [245, 70];
+  const [radius, height] = which === 'aud' ? [21, 7.2] : [245, 70];
   const resize = () => fit(r, cam, canvas, which === 'aud' ? 50 : 32); addEventListener('resize', resize); resize();
   const stop = loop(canvas, () => { drift(cam, w.target, radius, height, still() ? .5 : inViewOf(canvas)); r.render(w.scene, cam); });
   return () => { stop(); removeEventListener('resize', resize); r.dispose(); };
 }
 
 // Recorrido libre a pantalla completa: arrastrar para mirar, WASD/flechas (o botones en táctil) para moverse.
-export function mountExplore(container: HTMLElement, which: Explorable, mode: Transition, name: [string, string]) {
-  const world = which === 'aud' ? makeAud(name) : makeHall(mode);
+export function mountExplore(container: HTMLElement, which: Explorable, name: [string, string]) {
+  const world = which === 'aud' ? makeAud(name) : makeHall();
   if ('morph' in world) world.morph(1); // en el recorrido la máquina está montada
   const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
   container.appendChild(r.domElement);

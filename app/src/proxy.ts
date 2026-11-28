@@ -1,6 +1,6 @@
 import { convexAuthNextjsProxy, nextjsProxyRedirect } from "@/lib/convexAuth";
 
-const isPublic = (p: string) => p === "/login" || p === "/sign-in-with-link" || p.startsWith("/auth/");
+const isPublic = (p: string) => p === "/login" || p === "/sign-in-with-link" || p === "/privacidad" || p.startsWith("/auth/");
 
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const { pathname } = request.nextUrl;

@@ -79,16 +79,16 @@ export function FinalHome({ locale }: { locale: Locale }) {
       <div className="wf-pin">
         <canvas ref={heroCanvas} aria-hidden="true" />
         <div className="wf-shade" />
-        <div className={`wf-step${step === 0 ? ' on' : ''}`}>
+        <div className={`wf-step${step === 0 ? ' on' : ''}`} inert={step !== 0}>
           <div className="wf-stack">
             <p className="cs-label">{p.meta}</p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
           </div>
           <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers} <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div className={`wf-step${step === 1 ? ' on' : ''}`} aria-hidden={step !== 1}>
+        <div className={`wf-step${step === 1 ? ' on' : ''}`} inert={step !== 1}>
           <div className="wf-stack"><p className="cs-label">{p.step.label}</p><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
-          <button type="button" className="wf-line" tabIndex={step === 1 ? 0 : -1} onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
+          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
         </div>
       </div>
     </section>

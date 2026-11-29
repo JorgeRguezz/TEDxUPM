@@ -208,14 +208,14 @@
 .wf-line:hover,.wf-line:focus-visible{background-size:100% 100%}
 .wf h2{font-size:clamp(30px,4.2vw,64px);font-weight:500;letter-spacing:-.045em;line-height:1.02}
 /* Portada: la sala se queda fija mientras se hace scroll; el plano final se sostiene un tramo antes de soltar */
-.wf-intro{position:relative;height:240vh}
+.wf-intro{position:relative;height:200vh}
 .wf-pin{position:sticky;top:0;height:100svh;overflow:hidden}
 .wf-pin canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* El aura roja del pie, también en la portada: una franja difusa detrás del texto que funde la sala con el negro */
 /* El borde inferior termina en negro puro, igual que la sección siguiente: así no hay corte al soltar la portada. */
 .wf-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,#000 0%,#000 4%,rgba(0,0,0,.8) 16%,transparent 48%),radial-gradient(75% 34% at 50% 76%,rgba(190,30,30,.34),transparent 75%)}
-.wf-step{position:absolute;left:var(--g);right:var(--g);bottom:48px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;opacity:0;translate:0 24px;transition:opacity .5s,translate .5s;pointer-events:none}
-.wf-step.on{opacity:1;translate:0 0;pointer-events:auto}
+.wf-step{position:absolute;left:var(--g);right:var(--g);bottom:48px;display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;opacity:0;translate:0 24px;transition:opacity .15s,translate .15s;pointer-events:none}
+.wf-step.on{opacity:1;translate:0 0;pointer-events:auto;transition:opacity .3s cubic-bezier(.23,1,.32,1),translate .3s cubic-bezier(.23,1,.32,1)}
 .wf-stack{display:grid;gap:14px;justify-items:start}.wf-stack p:not(.cs-label){max-width:46ch;color:#bdbdbd;line-height:1.6}
 .wf-mark{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .22em;font-size:clamp(32px,4.6vw,76px);font-weight:500;line-height:1;letter-spacing:-.045em}.wf-mark .brand-mark{width:auto;height:.74em}
 .wf-btns{display:flex;flex-wrap:wrap;gap:16px;align-items:center}

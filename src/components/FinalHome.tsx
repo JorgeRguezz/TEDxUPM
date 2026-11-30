@@ -14,20 +14,20 @@ const t = {
   es: {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
     meta: '26 de febrero de 2027 · ETSII · Madrid', news: 'Recibir novedades', toSpeakers: 'Ponentes',
-    step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII y será el punto de encuentro del día: aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
-    speakers: { label: 'Ponentes', title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar. Apúntate a las novedades y te avisamos de cada nuevo ponente.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
+    step: { label: 'Sala de la Máquina', title: 'Charlas junto a una máquina de vapor de 1832', body: 'Preside el hall de la ETSII. Aquí se desayuna, se hacen las pausas y se habla con los ponentes.', explore: 'Recorrer la sala en 3D' },
+    speakers: { title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
-    where: { label: 'Cómo llegar', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'En el Palacio de las Artes y la Industria, el edificio de la cúpula junto al Paseo de la Castellana.', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
+    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
     explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     draft: 'recreación orientativa',
   },
   en: {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
     meta: '26 February 2027 · ETSII · Madrid', news: 'Get updates', toSpeakers: 'Speakers',
-    step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall and will be the meeting point of the day: breakfast, breaks and time with the speakers.', explore: 'Explore the hall in 3D' },
-    speakers: { label: 'Speakers', title: 'The first to take the stage', body: 'More names are still to be revealed. Sign up for updates and we will tell you about each new speaker.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
+    step: { label: 'Machine Hall', title: 'Talks beside an 1832 steam engine', body: 'It presides over the ETSII hall. Breakfast, breaks and time with the speakers happen here.', explore: 'Explore the hall in 3D' },
+    speakers: { title: 'The first to take the stage', body: 'More names are still to be revealed.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
-    where: { label: 'Getting there', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'In the Palace of Arts and Industry, the domed building next to Paseo de la Castellana.', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
+    where: { title: 'Escuela Técnica Superior de Ingenieros Industriales', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
     explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
     draft: 'indicative recreation',
   },
@@ -84,21 +84,21 @@ export function FinalHome({ locale }: { locale: Locale }) {
             <p className="cs-label">{p.meta}</p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
           </div>
-          <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers} <span aria-hidden="true">↓</span></a></div>
+          <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers}</a></div>
         </div>
         <div className={`wf-step${step === 1 ? ' on' : ''}`} inert={step !== 1}>
           <div className="wf-stack"><p className="cs-label">{p.step.label}</p><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
-          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
+          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore}</button>
         </div>
       </div>
     </section>
 
     <section id="ponentes" className="wf-sec" aria-labelledby="wf-sp-title">
       <div className="wf-split">
-        <div className="wf-copy"><p className="cs-label">{p.speakers.label}</p><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more} <span aria-hidden="true">→</span></a></div>
+        <div className="wf-copy"><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more}</a></div>
         <div className="wf-window">
           <canvas ref={audCanvas} aria-hidden="true" />
-          <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore} <span aria-hidden="true">↗</span></button></div>
+          <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore}</button></div>
         </div>
       </div>
       <ul className="wf-speakers">
@@ -121,10 +121,9 @@ export function FinalHome({ locale }: { locale: Locale }) {
       <div className="wf-split">
         <div className="wf-window"><canvas ref={etsiiCanvas} aria-hidden="true" /><div className="wf-over"><p>{p.where.model} <i>{p.draft}</i></p></div></div>
         <div className="wf-copy">
-          <p className="cs-label">{p.where.label}</p><h2 id="wf-wh-title">{p.where.title}</h2>
-          <p>{p.where.body}</p>
+          <h2 id="wf-wh-title">{p.where.title}</h2>
           <address>{event.address.replace(' · Madrid', '')} · 28006 Madrid</address>
-          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true">↗</span></a>
+          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true">↗︎</span></a>
         </div>
       </div>
     </section>

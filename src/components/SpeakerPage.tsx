@@ -9,12 +9,12 @@ const X = 'M4 4H32L50 34L68 4H96L66 50L96 96H68L50 66L32 96H4L34 50Z';
 const t = {
   es: {
     nav: { speakers: 'Ponentes', program: 'Programa', where: 'Cómo llegar', partners: 'Partners' }, cta: 'Recibir novedades',
-    back: 'Todos los ponentes', label: 'Ponente', talk: 'Charla por anunciar', block: (n: number) => `Bloque ${n}`, noBlock: 'Bloque y hora por anunciar',
+    back: 'Todos los ponentes', talk: 'Charla por anunciar', block: (n: number) => `Bloque ${n}`, noBlock: 'Bloque y hora por anunciar',
     bio: 'Biografía próximamente.', linkedin: 'LinkedIn', missing: 'No encontramos a este ponente.',
   },
   en: {
     nav: { speakers: 'Speakers', program: 'Programme', where: 'Getting there', partners: 'Partners' }, cta: 'Get updates',
-    back: 'All speakers', label: 'Speaker', talk: 'Talk to be announced', block: (n: number) => `Block ${n}`, noBlock: 'Block and time to be announced',
+    back: 'All speakers', talk: 'Talk to be announced', block: (n: number) => `Block ${n}`, noBlock: 'Block and time to be announced',
     bio: 'Biography coming soon.', linkedin: 'LinkedIn', missing: 'We could not find this speaker.',
   },
 };
@@ -26,7 +26,7 @@ export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) 
   return <main id="main" className="cs wf wf-speaker">
     <SiteHeader locale={locale} page="preview" langPath={`preview/ponentes/${slug}/`} nav={[[`${home}#ponentes`, p.nav.speakers], [`${home}#programa`, p.nav.program], [`${home}#lugar`, p.nav.where], [href(locale, 'partners'), p.nav.partners]]} cta={[`${home}#novedades`, p.cta]} />
     <section className="wf-sec wf-person">
-      <a className="wf-back" href={`${home}#ponentes`}><span aria-hidden="true">←</span> {p.back}</a>
+      <a className="wf-back" href={`${home}#ponentes`}>{p.back}</a>
       {!s ? <p>{p.missing}</p> : <div className="wf-split">
         <div className="wf-photo wf-photo-lg">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={X} /></svg>
@@ -34,7 +34,6 @@ export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) 
             <svg className="wf-who" viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="18" /><path d="M10 90c0-24 18-38 40-38s40 14 40 38z" /></svg>}
         </div>
         <div className="wf-copy">
-          <p className="cs-label">{p.label}</p>
           <h1>{s.name}</h1>
           <p className="wf-talk">{s.talk?.[locale] ?? p.talk}</p>
           <p className="wf-when">{slot && s.block ? `${p.block(s.block)} · ${slot.time} · ${places[slot.place][locale]}` : p.noBlock}</p>

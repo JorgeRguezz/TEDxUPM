@@ -36,7 +36,7 @@ Solo hay dos tipos de botón. No inventes otros: reutiliza estos.
 | Tipo | Aspecto | Al pasar el ratón o con foco | Dónde se usa hoy |
 |---|---|---|---|
 | **Sólido** | Recuadro rojo (`--red`), texto blanco | — | Enviar un formulario («Apuntarme», `.cs-sub button`) |
-| **Subrayado** | Texto con subrayado rojo de 2px | El rojo sube desde el subrayado hasta rellenar el recuadro (`background-size` de `100% 2px` a `100% 100%`, 0.35s) y el texto queda en blanco | Enlaces de acción («Cómo llegar», llamadas, CTA de partners: `.cs-venue a`, `.cs-calls a`, `.pt-cta a`) |
+| **Subrayado** | Texto con subrayado rojo de 2px | El rojo sube desde el subrayado hasta rellenar el recuadro (`background-size` de `100% 2px` a `100% 100%`, 0.35s; 0.25s en la web nueva, `.wf-line`) y el texto queda en blanco | Enlaces de acción («Cómo llegar», llamadas, CTA de partners: `.cs-venue a`, `.cs-calls a`, `.pt-cta a`) |
 
 Comunes a los dos: mayúsculas, 700, 13px (15px en el CTA principal de página), `letter-spacing` 0.12em, sin bordes redondeados, alto mínimo de 44px. Si llevan flecha, la flecha sale en diagonal.
 

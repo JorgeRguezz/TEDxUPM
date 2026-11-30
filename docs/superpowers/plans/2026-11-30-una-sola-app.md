@@ -6,6 +6,7 @@
 **Por qué así:** la web ya es React y el enrutado es mínimo (`src/App.tsx` elige componente por ruta; cada componente recibe `locale`). Next genera esas páginas estáticas igual que `scripts/prerender.mjs`.
 
 ## Mapa de lo que se mueve
+- [x] Hecho 2026-11-30 (todo menos la limpieza de la raíz, paso 6).
 | Hoy (raíz, Vite) | Destino (`app/`) |
 |---|---|
 | `src/components/*`, `src/data/*`, `src/assets/*` | `app/src/site/components`, `app/src/site/data`, `app/src/site/assets` (copiar tal cual; `src/legacy/` NO) |
@@ -17,6 +18,7 @@
 | `api/subscribe.ts` | `app/src/app/api/subscribe/route.ts` (mismo código, `export async function POST`) |
 
 ## Rutas nuevas (App Router)
+- [x] Hecho 2026-11-30. `/` redirige a `/es/` con `redirects()` de `next.config.ts` (no hace falta `page.tsx`). La app está en el grupo `(app)` con su propio layout raíz; la web en `(site)/[lang]` con el suyo.
 - `app/src/app/(site)/[lang]/layout.tsx` — `<html lang={lang}>`, importa `site/styles.css`; `generateStaticParams` → `es`, `en`.
 - `(site)/[lang]/page.tsx` → `<ComingSoon locale>`
 - `(site)/[lang]/partners/page.tsx` → `<Partners locale>`
@@ -27,6 +29,7 @@
 - Componentes con `useEffect`/three.js/`window`: añadir `"use client"` arriba (Site, FinalHome, ComingSoon si usa estado, SpeakerPage si aplica). `hall3d.ts`/`final3d.ts` siguen con `import()` dinámico.
 
 ## Proxy y cabeceras
+- [x] Hecho 2026-11-30.
 - `app/src/proxy.ts`: público por defecto; exigir sesión solo en `/cuenta` (y futuras rutas privadas). Redirigir `/login` → `/cuenta/` si hay sesión.
 - `next.config.ts`: mantener las cabeceras de seguridad (aplican también a la web → cierra B3 de la auditoría).
 - `noindex`: solo en `preview` mientras no se publique (cierra CR-2).
@@ -54,3 +57,7 @@
 
 ## Registro
 - 2026-11-30 · Plan escrito. Pendiente de visto bueno del equipo y aviso a Abril.
+- 2026-11-30 · b020c2a · dependencias de la web en `app/` (three 0.170.0, @types/three, @fontsource/inter, tailwindcss + @tailwindcss/postcss 4.3.5) y `postcss.config.mjs`.
+- 2026-11-30 · 68bbd3c · app privada al grupo `(app)`; su home pasa a `/cuenta`; tras el enlace mágico, `router.replace("/cuenta/")`.
+- 2026-11-30 · b37b313 · proxy público por defecto (sesión solo en `/cuenta`, `/login` con sesión → `/cuenta/`); `trailingSlash`, `/` → `/es/` y `about|prototype` → `/:lang/` en `next.config.ts`; cabeceras de seguridad ya aplican a toda la web.
+- 2026-11-30 · 57716ca · web en `app/src/site/` + rutas `(site)/[lang]` (SSG), metadatos en `site/meta.ts` (noindex solo en preview), `/api/subscribe` como route handler. HTML del body idéntico a Vite en /es/, /en/, /es/partners/, /es/preview/ y una ficha. `trailingSlash`: POST `/auth/*` y `/api/subscribe` reciben 308 que conserva método, cuerpo y query (comprobado con curl). Pendiente: Despliegue y paso 6.

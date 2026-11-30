@@ -276,7 +276,7 @@ function HallViewer({ locale }: { locale: Locale }) {
     <figure className="pt-hall">
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <img src="/img/maquina-3d.jpg" width="1370" height="934" alt={p.photo} />
-        <span>{h.open} <b aria-hidden="true">↗</b></span>
+        <span>{h.open} <b aria-hidden="true">↗︎</b></span>
       </button>
     </figure>
     <dialog ref={dialog} className="pt-3d" aria-label={h.title} onClose={() => setOpen(false)}>

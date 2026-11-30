@@ -11,5 +11,11 @@
       "destination": "/:lang/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "/api/auth"
+    }
   ]
 }

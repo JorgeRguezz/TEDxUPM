@@ -3,7 +3,7 @@
 import { useSignInWithEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { api } from "../../../convex/_generated/api";
+import { api } from "../../../../convex/_generated/api";
 
 // El código de error de Convex llega en userError.cause (ConvexError) o en su mensaje.
 const isNotEligible = (e: unknown) => {
@@ -15,7 +15,7 @@ function SignInWithLink({ emailCode }: { emailCode: string }) {
   const router = useRouter();
   const state = useSignInWithEmailMagicLink(api.auth, { emailCode });
   useEffect(() => {
-    if (state.status === "complete") router.replace("/");
+    if (state.status === "complete") router.replace("/cuenta/");
   }, [state.status, router]);
 
   return (

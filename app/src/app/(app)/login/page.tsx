@@ -3,7 +3,7 @@
 import { useSendEmailMagicLink } from "@convex-dev/auth/methods/email-magic-link/react";
 import Link from "next/link";
 import { useState } from "react";
-import { api } from "../../../convex/_generated/api";
+import { api } from "../../../../convex/_generated/api";
 
 export default function Login() {
   const { sendMagicLink, pending } = useSendEmailMagicLink(api.auth);

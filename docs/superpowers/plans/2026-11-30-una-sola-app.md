@@ -43,6 +43,11 @@
 `cd app && npm run typecheck && npm test && npm run build` (las páginas de la web deben salir como `●`/SSG en la salida del build) y revisar en navegador 1440 y 390 que cada página se ve igual que antes (comparar con la web actual en producción).
 
 ## Riesgos
+- Dependencias que cambian de sitio (no nuevas): `three`, `@types/three`, `@fontsource/inter`, y Tailwind v4 vía `@tailwindcss/postcss` (hoy `@tailwindcss/vite`; `styles.css` empieza con `@import "tailwindcss"`).
+- Fuentes y `styles.css` se importan hoy en `src/main.tsx`: pasarlos al layout de la web, no al raíz, para no afectar a `/login`.
+- `FinalHome.tsx`, `final3d.ts`, `hall3d.ts` usan `window`/`document` → `"use client"` en los componentes que los usan.
+- `trailingSlash: true` también afecta a `/auth/signin|refresh|signout`: probar el login; si falla, excluir esas rutas.
+- Nada usa `import.meta` ni imports `?url`/`?raw` (comprobado 2026-11-30).
 - Diferencias de hidratación: lo que use `window` solo dentro de `useEffect` (ya es así según la revisión del 30/11).
 - Variables del boletín (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) deben añadirse al proyecto de `app/` en Vercel.
 - Mientras dure, nadie cambia `src/` de la raíz; los cambios de Abril van ya sobre `app/src/site/`.

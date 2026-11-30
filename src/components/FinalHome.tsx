@@ -18,7 +18,7 @@ const t = {
     speakers: { label: 'Ponentes', title: 'Los primeros en subir al escenario', body: 'Quedan nombres por desvelar. Apúntate a las novedades y te avisamos de cada nuevo ponente.', more: 'Avisadme del siguiente', aud: 'Salón de actos', explore: 'Recorrer', tba: 'Por anunciar' },
     program: { label: 'Programa', draft: 'provisional', title: 'Programa' },
     where: { label: 'Cómo llegar', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'En el Palacio de las Artes y la Industria, el edificio de la cúpula junto al Paseo de la Castellana.', cta: 'Abrir en el mapa', model: 'Palacio de las Artes y la Industria' },
-    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
+    explore: { hall: 'Sala de la Máquina', aud: 'Salón de actos', hint: 'Arrastra para mirar · W A S D o flechas para moverte', touch: 'Arrastra para mirar · flechas para moverte', close: 'Cerrar', error: 'Tu navegador no puede mostrar la vista 3D.' },
     draft: 'recreación orientativa',
   },
   en: {
@@ -28,7 +28,7 @@ const t = {
     speakers: { label: 'Speakers', title: 'The first to take the stage', body: 'More names are still to be revealed. Sign up for updates and we will tell you about each new speaker.', more: 'Tell me about the next one', aud: 'Auditorium', explore: 'Explore', tba: 'To be announced' },
     program: { label: 'Programme', draft: 'provisional', title: 'Programme' },
     where: { label: 'Getting there', title: 'Escuela Técnica Superior de Ingenieros Industriales', body: 'In the Palace of Arts and Industry, the domed building next to Paseo de la Castellana.', cta: 'Open in maps', model: 'Palace of Arts and Industry' },
-    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
+    explore: { hall: 'Machine Hall', aud: 'Auditorium', hint: 'Drag to look around · W A S D or arrow keys to move', touch: 'Drag to look around · arrows to move', close: 'Close', error: 'Your browser cannot show the 3D view.' },
     draft: 'indicative recreation',
   },
 };
@@ -79,16 +79,16 @@ export function FinalHome({ locale }: { locale: Locale }) {
       <div className="wf-pin">
         <canvas ref={heroCanvas} aria-hidden="true" />
         <div className="wf-shade" />
-        <div className={`wf-step${step === 0 ? ' on' : ''}`}>
+        <div className={`wf-step${step === 0 ? ' on' : ''}`} inert={step !== 0}>
           <div className="wf-stack">
             <p className="cs-label">{p.meta}</p>
             <h1 id="wf-title" className="wf-mark"><TedxMark /><span className="sr-only">TEDx</span><span>{NAME.join(' ')}</span></h1>
           </div>
           <div className="wf-btns"><a className="wf-solid" href="#novedades">{p.news}</a><a className="wf-line" href="#ponentes">{p.toSpeakers} <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div className={`wf-step${step === 1 ? ' on' : ''}`} aria-hidden={step !== 1}>
+        <div className={`wf-step${step === 1 ? ' on' : ''}`} inert={step !== 1}>
           <div className="wf-stack"><p className="cs-label">{p.step.label}</p><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
-          <button type="button" className="wf-line" tabIndex={step === 1 ? 0 : -1} onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
+          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
         </div>
       </div>
     </section>
@@ -167,6 +167,6 @@ function Explore({ which, locale, onClose }: { which: Explorable; locale: Locale
     <div ref={stage} className="wf-stage" />
     <header><p><strong>{p[which]}</strong></p><button type="button" className="wf-line" onClick={() => dialog.current?.close()}>{p.close} <span aria-hidden="true">✕</span></button></header>
     <div className="wf-pad" aria-hidden="true"><span />{pad('ArrowUp', '↑')}<span />{pad('ArrowLeft', '←')}{pad('ArrowDown', '↓')}{pad('ArrowRight', '→')}</div>
-    <p className="wf-hint">{error ? p.error : p.hint}</p>
+    <p className="wf-hint">{error ? p.error : <><span className="wf-keys">{p.hint}</span><span className="wf-touch">{p.touch}</span></>}</p>
   </dialog>;
 }

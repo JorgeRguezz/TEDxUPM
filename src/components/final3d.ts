@@ -90,7 +90,7 @@ function makeHall(): Hall {
 
   // Despiece continuo: un solo movimiento, sin fases ni saltos. Cada pieza de la máquina sale del brazo de la X
   // que le corresponde y viaja en línea recta hasta su sitio mientras crece; el brazo mengua a la vez, al ritmo de
-  // las piezas que le quedan. Tramos largos y solapados con curva suave de entrada y salida.
+  // las piezas que le quedan. Tramos cortos y casi en fila (pocas piezas en vuelo a la vez), con curva suave.
   X.updateMatrixWorld(true);
   const armAt = pieces.map(m => M.worldToLocal(X.localToWorld((m.userData.home as THREE.Vector3).clone())));
   const mc = new THREE.Vector3(); new THREE.Box3().setFromObject(M).getCenter(mc); M.worldToLocal(mc);
@@ -105,7 +105,7 @@ function makeHall(): Hall {
   const morph = (p: number) => {
     base.forEach(o => { o.visible = true; });
     for (const pt of parts) {
-      const t = smooth(clamp01((p - .02 - pt.order * .38) / .6)); pt.t = t; pt.o.visible = t > .001;
+      const t = smooth(clamp01((p - .02 - pt.order * .72) / .26)); pt.t = t; pt.o.visible = t > .001;
       pt.o.position.lerpVectors(pt.from, pt.pos, t);
       pt.o.scale.copy(pt.scl).multiplyScalar(Math.max(.001, .25 + .75 * t));
     }
@@ -264,7 +264,14 @@ function loop(el: Element, frame: (dt: number) => void) {
 // Portada: sala fijada mientras se hace scroll; la X se transforma (0–72 %) y el plano final se queda quieto un tramo.
 export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onStep: (step: 0 | 1 | -1) => void) {
   const r = renderer(canvas), cam = new THREE.PerspectiveCamera(50, 1, .1, 120), hall = makeHall(), target = new THREE.Vector3(0, 2.4, 0);
-  const resize = () => fit(r, cam, canvas, 50); addEventListener('resize', resize); resize();
+  // En vertical la máquina no cabe a lo ancho: el campo de visión se abre a medida que se monta (alejar la cámara
+  // la sacaría de la sala, detrás de la pared) y el encuadre sube un poco para dejar el texto debajo.
+  let tall = false, fov = 50;
+  const resize = () => {
+    fit(r, cam, canvas, 50); fov = cam.fov; tall = canvas.clientHeight > canvas.clientWidth;
+    if (tall) cam.setViewOffset(canvas.clientWidth, canvas.clientHeight, 0, canvas.clientHeight * .1, canvas.clientWidth, canvas.clientHeight); else cam.clearViewOffset();
+  };
+  addEventListener('resize', resize); resize();
   let shown = -1, lastStep = 9;
   const stop = loop(section, dt => {
     const goal = still() ? 1 : progressOf(section);
@@ -272,8 +279,11 @@ export function mountHero(canvas: HTMLCanvasElement, section: HTMLElement, onSte
     if (Math.abs(goal - shown) < .0005) shown = goal;
     const p = shown, c = range(p, 0, .78);
     drift(cam, target, 16 - 4 * c, 2.2 + 1.2 * c, p, -.05, .42);
+    if (tall) { cam.fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * (1 + .5 * c)) * 180 / Math.PI; cam.updateProjectionMatrix(); }
     hall.morph(clamp01(p / .72));
-    const step = p < .3 ? 0 : p > .62 ? 1 : -1; if (step !== lastStep) { lastStep = step; onStep(step); }
+    // Sin tramo vacío: el texto de la sala sustituye al de la portada mientras la máquina se monta.
+    // Con «reducir movimiento» la máquina sale ya montada, pero el texto sigue al scroll: si no, la portada abriría sin título.
+    const step = (still() ? progressOf(section) : p) < .4 ? 0 : 1; if (step !== lastStep) { lastStep = step; onStep(step); }
     r.render(hall.scene, cam);
   });
   return () => { stop(); removeEventListener('resize', resize); r.dispose(); };

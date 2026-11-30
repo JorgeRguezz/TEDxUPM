@@ -88,7 +88,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         </div>
         <div className={`wf-step${step === 1 ? ' on' : ''}`} inert={step !== 1}>
           <div className="wf-stack"><p className="cs-label">{p.step.label}</p><h2>{p.step.title}</h2><p>{p.step.body}</p></div>
-          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗</span></button>
+          <button type="button" className="wf-line" onClick={() => setExplore('hall')}>{p.step.explore} <span aria-hidden="true">↗︎</span></button>
         </div>
       </div>
     </section>
@@ -98,7 +98,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
         <div className="wf-copy"><p className="cs-label">{p.speakers.label}</p><h2 id="wf-sp-title">{p.speakers.title}</h2><p>{p.speakers.body}</p><a className="wf-line" href="#novedades">{p.speakers.more} <span aria-hidden="true">→</span></a></div>
         <div className="wf-window">
           <canvas ref={audCanvas} aria-hidden="true" />
-          <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore} <span aria-hidden="true">↗</span></button></div>
+          <div className="wf-over"><p>{p.speakers.aud} <i>{p.draft}</i></p><button type="button" className="wf-line" onClick={() => setExplore('aud')}>{p.speakers.explore} <span aria-hidden="true">↗︎</span></button></div>
         </div>
       </div>
       <ul className="wf-speakers">
@@ -124,7 +124,7 @@ export function FinalHome({ locale }: { locale: Locale }) {
           <p className="cs-label">{p.where.label}</p><h2 id="wf-wh-title">{p.where.title}</h2>
           <p>{p.where.body}</p>
           <address>{event.address.replace(' · Madrid', '')} · 28006 Madrid</address>
-          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true">↗</span></a>
+          <a className="wf-line" href={event.directions} target="_blank" rel="noreferrer">{p.where.cta} <span aria-hidden="true">↗︎</span></a>
         </div>
       </div>
     </section>

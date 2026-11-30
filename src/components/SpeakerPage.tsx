@@ -39,7 +39,7 @@ export function SpeakerPage({ locale, slug }: { locale: Locale; slug: string }) 
           <p className="wf-talk">{s.talk?.[locale] ?? p.talk}</p>
           <p className="wf-when">{slot && s.block ? `${p.block(s.block)} · ${slot.time} · ${places[slot.place][locale]}` : p.noBlock}</p>
           <p>{s.bio?.[locale] ?? p.bio}</p>
-          {s.linkedin && <a className="wf-line" href={s.linkedin} target="_blank" rel="noreferrer">{p.linkedin} <span aria-hidden="true">↗</span></a>}
+          {s.linkedin && <a className="wf-line" href={s.linkedin} target="_blank" rel="noreferrer">{p.linkedin} <span aria-hidden="true">↗︎</span></a>}
         </div>
       </div>}
     </section>

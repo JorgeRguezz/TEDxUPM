@@ -185,7 +185,7 @@ export function ComingSoon({ locale }: { locale: Locale }) {
           {points && <ul className="cs-points">
             {points.map(([name, text]) => <li key={name}><strong>{name}</strong>: {text}</li>)}
           </ul>}
-          <a href={url} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{cta} <span aria-hidden="true">{external ? '↗' : '→'}</span></a>
+          <a href={url} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{cta} <span aria-hidden="true">{external ? '↗︎' : '→'}</span></a>
         </article>;
       })}
     </section>
@@ -196,7 +196,7 @@ export function ComingSoon({ locale }: { locale: Locale }) {
         <p className="cs-label">{p.venue.label}</p>
         <h2 id="cs-venue-title">{p.venue.title}</h2>
         <address>Calle de José Gutiérrez Abascal, 2<br />28006 Madrid</address>
-        <a href={event.directions} target="_blank" rel="noreferrer">{p.venue.cta} <span aria-hidden="true">↗</span></a>
+        <a href={event.directions} target="_blank" rel="noreferrer">{p.venue.cta} <span aria-hidden="true">↗︎</span></a>
       </div>
     </section>
 

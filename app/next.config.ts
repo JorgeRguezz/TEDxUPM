@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 // ponytail: CSP de scripts con nonces aplazada a WP-11; aquí solo directivas que no rompen Next.
 const config: NextConfig = {
   poweredByHeader: false,
+  trailingSlash: true,
+  async redirects() {
+    return [
+      { source: "/", destination: "/es/", permanent: false },
+      { source: "/:lang(es|en)/:old(about|prototype)", destination: "/:lang/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

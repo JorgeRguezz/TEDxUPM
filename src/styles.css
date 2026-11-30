@@ -188,7 +188,9 @@
 /* ── Web final (.wf). Mismo lenguaje que la coming soon: negro, rojo TED, Inter; títulos a 500, nombres a 600, etiquetas y botones a 700. ── */
 .wf .cs-top{position:fixed;inset:0 0 auto;z-index:20;padding:16px var(--g);background-image:linear-gradient(rgba(0,0,0,.75),transparent);transition:translate .22s cubic-bezier(.23,1,.32,1),background-color .22s}
 .wf .cs-top.is-solid{background-color:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.wf .cs-top.is-hidden{translate:0 -100%}
+.wf .cs-top.is-hidden:not(.is-open){translate:0 -100%}
+/* Con el menú móvil o un recorrido 3D abiertos, la página de detrás no se desplaza */
+html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .cs-nav{display:flex;gap:28px;margin-right:8px;font-size:13px;font-weight:600}.cs-nav .cs-nav-cta,.cs-menu{display:none}
 .wf .cs-lang{padding-left:16px;margin-left:8px;box-shadow:inset 1px 0 0 #3a3a3a}
 .cs-cta{display:inline-flex;align-items:center;min-height:36px;margin-left:16px;padding-inline:16px;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}

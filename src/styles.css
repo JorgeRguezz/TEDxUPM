@@ -28,7 +28,7 @@
 .cs-today{font-size:clamp(46px,7.5vw,96px);font-weight:400;letter-spacing:-.04em}
 .cs-meta{display:flex;gap:14px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .cs-meta span{color:var(--red)}
-.cs-meta a{display:inline-flex;align-items:center;min-height:44px;margin-block:-14px;border-bottom:1px solid transparent}.cs-meta a:hover{border-color:var(--red)}
+.cs-meta a{display:inline-flex;align-items:center;min-height:44px;margin-block:-14px;border-bottom:1px solid transparent}@media(hover:hover) and (pointer:fine){.cs-meta a:hover{border-color:var(--red)}}
 .cs-calls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cs-calls article{display:grid;align-content:start;gap:14px;padding:clamp(40px,6vw,80px) var(--g)}
 
@@ -42,7 +42,7 @@
 .cs-foot{container-type:inline-size}
 .cs-foot .cs-sign{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 .22em;max-width:none;margin-bottom:clamp(24px,4vw,56px);font-size:calc(100cqi / 16.15);font-weight:500;line-height:1;letter-spacing:-.045em;color:var(--fg);white-space:normal}
 .cs-sign .brand-mark{width:auto;height:.74em}
-.cs-foot p{max-width:72ch;line-height:1.6}.cs-foot a{color:var(--fg);white-space:nowrap}.cs-foot a:hover{color:var(--red)}
+.cs-foot p{max-width:72ch;line-height:1.6}.cs-foot a{color:var(--fg);white-space:nowrap}@media(hover:hover) and (pointer:fine){.cs-foot a:hover{color:var(--red)}}
 .cs-legal{font-size:11px}
 @media(prefers-reduced-motion:reduce){.cs-x path{animation:none}.cs-x{animation:none}}
 /* Los bloques de empresas/ponentes quedan bajo el pliegue y entran al hacer scroll (nativo, sin JS). */
@@ -60,8 +60,8 @@
 /* CTA: el subrayado rojo se llena hasta ser un botón y la flecha sale en diagonal. */
 .cs-calls a{gap:.5em;padding-inline:8px;margin-inline:-8px;background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
 .cs-calls a span{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.cs-calls a:hover,.cs-calls a:focus-visible{background-size:100% 100%;color:#fff}
-.cs-calls a:hover span,.cs-calls a:focus-visible span{transform:translate(3px,-3px)}
+.cs-calls a:focus-visible{background-size:100% 100%;color:#fff}@media(hover:hover) and (pointer:fine){.cs-calls a:hover{background-size:100% 100%;color:#fff}}
+.cs-calls a:focus-visible span{transform:translate(3px,-3px)}@media(hover:hover) and (pointer:fine){.cs-calls a:hover span{transform:translate(3px,-3px)}}
 @media(prefers-reduced-motion:reduce){.cs-calls a,.cs-calls a span{transition:none}}
 /* La jornada: bloque centrado; tres datos en fila (en columna en móvil). */
 .cs-day{display:grid;justify-items:center;gap:clamp(36px,5vw,64px);padding:clamp(56px,8vw,112px) var(--g) clamp(24px,4vw,48px);text-align:center}
@@ -87,8 +87,8 @@
 .pt-hall img{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .pt-hall button>span{display:flex;justify-content:flex-end;align-items:center;gap:.5em;min-height:48px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .pt-hall b{color:var(--red);transition:transform .3s}
-.pt-hall button:hover img,.pt-hall button:focus-visible img{transform:scale(1.04)}
-.pt-hall button:hover b,.pt-hall button:focus-visible b{transform:translate(3px,-3px)}
+.pt-hall button:focus-visible img{transform:scale(1.04)}@media(hover:hover) and (pointer:fine){.pt-hall button:hover img{transform:scale(1.04)}}
+.pt-hall button:focus-visible b{transform:translate(3px,-3px)}@media(hover:hover) and (pointer:fine){.pt-hall button:hover b{transform:translate(3px,-3px)}}
 /* Visor 3D a pantalla completa. */
 .pt-3d{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
 .pt-3d::backdrop{background:#000}
@@ -100,7 +100,7 @@
 .pt-3d header p{display:grid;gap:2px;font-size:13px}.pt-3d header span{color:#bdbdbd}
 .pt-3d footer p{font-size:11px;color:#bdbdbd}
 .pt-3d button{pointer-events:auto;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.pt-3d button:hover:not(:disabled){border-color:var(--red);background:var(--red)}
+@media(hover:hover) and (pointer:fine){.pt-3d button:hover:not(:disabled){border-color:var(--red);background:var(--red)}}
 .pt-3d button:disabled{opacity:.4;cursor:wait}
 .pt-3d nav{display:flex;flex-wrap:wrap;gap:8px}
 .pt-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,40px);margin-top:32px}
@@ -150,7 +150,7 @@
 .pt-cta{display:grid;justify-items:center}
 .pt-cta a{display:inline-flex;align-items:center;gap:.5em;min-height:56px;padding-inline:24px;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
 .pt-cta p{margin:12px 0 0;font-size:14px;color:var(--muted,#a7a7a7)}
-.pt-cta a:hover,.pt-cta a:focus-visible{background-size:100% 100%;color:#fff}
+.pt-cta a:focus-visible{background-size:100% 100%;color:#fff}@media(hover:hover) and (pointer:fine){.pt-cta a:hover{background-size:100% 100%;color:#fff}}
 .pt .cs-foot{margin-top:clamp(48px,7vw,96px)}
 @media(max-width:860px){.pt-hero,.pt-tiers,.pt-steps ol,.pt-rules ul{grid-template-columns:1fr}.pt-hall{justify-self:start}}
 @media(max-width:560px){.pt-meta{flex-direction:column;gap:6px}.pt-meta b{display:none}}
@@ -165,9 +165,9 @@
 .cs-venue>div{display:grid;justify-items:start;gap:14px}
 .cs-venue h2{font-size:clamp(34px,4.4vw,64px);font-weight:700;letter-spacing:-.05em;line-height:.98;max-width:13ch}
 .cs-venue address{font-style:normal;color:var(--muted);font-size:16px;line-height:1.7;margin-top:8px}
-.cs-venue a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-inline:8px;margin-inline:-8px;background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
-.cs-venue a:hover,.cs-venue a:focus-visible{background-size:100% 100%;color:#fff}
-@media(prefers-reduced-motion:reduce){.cs-venue a{transition:none}}
+.cs-venue a,.ac-link{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-inline:8px;margin-inline:-8px;background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
+.cs-venue a:focus-visible,.ac-link:focus-visible{background-size:100% 100%;color:#fff}@media(hover:hover) and (pointer:fine){.cs-venue a:hover,.ac-link:hover{background-size:100% 100%;color:#fff}}
+@media(prefers-reduced-motion:reduce){.cs-venue a,.ac-link{transition:none}}
 @media(max-width:720px){.cs-venue{grid-template-columns:1fr}}
 
 /* Alta en la lista de novedades (home). */
@@ -188,7 +188,9 @@
 /* ── Web final (.wf). Mismo lenguaje que la coming soon: negro, rojo TED, Inter; títulos a 500, nombres a 600, etiquetas y botones a 700. ── */
 .wf .cs-top{position:fixed;inset:0 0 auto;z-index:20;padding:16px var(--g);background-image:linear-gradient(rgba(0,0,0,.75),transparent);transition:translate .22s cubic-bezier(.23,1,.32,1),background-color .22s}
 .wf .cs-top.is-solid{background-color:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.wf .cs-top.is-hidden{translate:0 -100%}
+.wf .cs-top.is-hidden:not(.is-open){translate:0 -100%}
+/* Con el menú móvil o un recorrido 3D abiertos, la página de detrás no se desplaza */
+html:has(.cs-top.is-open),html:has(dialog[open]){overflow:hidden}
 .cs-nav{display:flex;gap:28px;margin-right:8px;font-size:13px;font-weight:600}.cs-nav .cs-nav-cta,.cs-menu{display:none}
 .wf .cs-lang{padding-left:16px;margin-left:8px;box-shadow:inset 1px 0 0 #3a3a3a}
 .cs-cta{display:inline-flex;align-items:center;min-height:36px;margin-left:16px;padding-inline:16px;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
@@ -266,7 +268,7 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 /* Página de ponente */
 .wf-speaker .cs-top{background-color:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .wf-person{min-height:100svh;padding-top:120px}
-.wf-back{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-bottom:24px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.wf-back:hover{color:var(--fg)}
+.wf-back{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-bottom:24px;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}@media(hover:hover) and (pointer:fine){.wf-back:hover{color:var(--fg)}}
 .wf-photo-lg{grid-column:auto;max-width:520px;margin:0}
 .wf-person h1{font-size:clamp(36px,5vw,72px);font-weight:500;letter-spacing:-.045em;line-height:1}
 .wf-talk{font-size:clamp(18px,1.8vw,24px);font-weight:500;letter-spacing:-.02em;color:var(--fg)!important}
@@ -296,3 +298,23 @@ a.wf-card:focus-visible .wf-photo>*{scale:1.06}
 @media(pointer:coarse){.wf-pad{display:grid}.wf-hint{left:var(--g);right:212px;translate:none;text-align:left}.wf-keys{display:none}.wf-touch{display:inline}}
 @media(prefers-reduced-motion:reduce){.wf .cs-top,.wf-step,.wf-line,.cs-nav a{transition:none}}
 .wf-tba{color:var(--muted)}
+
+/* Acceso y cuenta (/login, /cuenta). Reutiliza .cs-sub (formulario y botón sólido) y el botón subrayado de .cs-venue. */
+.ac>.cs-sub{flex:1;border-top:0}
+.ac h1{font-size:clamp(30px,3.4vw,48px);font-weight:600;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
+.ac label{font-size:14px;color:var(--muted)}
+.ac .cs-sub input:not([type=email]),.ac select{flex:1 1 240px;min-height:48px;padding:0 14px;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:0}
+.ac .cs-sub input:focus-visible,.ac select:focus-visible,.ac-privacy summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.ac-intro{font-size:16px;color:var(--muted);max-width:46ch}
+.ac .ac-link{justify-self:start;min-height:44px;padding-inline:8px;margin-inline:-8px;font-family:inherit;color:var(--fg);background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;border:0;cursor:pointer}
+.ac .ac-link:hover,.ac .ac-link:focus-visible{background-size:100% 100%;color:#fff;outline:2px solid var(--red);outline-offset:2px}
+.ac-privacy{font-size:12px;line-height:1.55;color:var(--muted);max-width:60ch}
+.ac-privacy summary{display:flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline}
+.ac-msg{min-height:1.5em;font-size:15px;color:var(--fg)}
+.ac-msg[data-error]{color:var(--red)}
+.ac-data{display:grid;gap:8px}.ac-data div{display:flex;gap:12px;flex-wrap:wrap}.ac-data dt{color:var(--muted);min-width:8ch}.ac-data dd{overflow-wrap:anywhere}
+.ac-actions{display:flex;gap:24px;flex-wrap:wrap}
+.ac-table{width:100%;overflow-x:auto}
+.ac-table table{width:100%;border-collapse:collapse;font-size:14px}
+.ac-table th,.ac-table td{padding:10px 12px 10px 0;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+.ac-table th{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

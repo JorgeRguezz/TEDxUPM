@@ -33,20 +33,18 @@ Antes de lanzar cualquier formulario real:
 - Consentimiento expreso (casilla) y aviso de privacidad junto al formulario. Pendiente: política de privacidad completa en una página propia, revisada por el equipo.
 - Defensas: solo mismo origen, cuerpo ≤ 2 KB, casilla obligatoria, campo trampa para bots. El correo no se registra en logs. Sin límite por IP (usar Vercel Firewall si hay abuso).
 - Baja y supresión: se piden a tedxupm@upm.es y se borran con `ZREM subscribers <correo>`.
-- Los correos de acceso (login) se envían desde `app/` con Resend. El envío de newsletter aún no existe; cuando llegue, cada envío llevará enlace de baja.
+- Los códigos de acceso (login) se envían desde `api/auth.ts` con Resend. El envío de newsletter aún no existe; cuando llegue, cada envío llevará enlace de baja.
 
-## Backend de acceso (`app/`)
+## Acceso y cuenta (`api/auth.ts`, Better Auth + Neon)
 
-- Sesión: cookies httpOnly (`secure` en producción), enlace mágico de un solo uso, 10 min y mismo navegador. Límites de la librería: 5 por dirección y 20 por IP. La sesión dura como máximo 7 días y caduca tras 24 h sin uso.
-- Elegibilidad (por prioridad): `ADMIN_EMAILS` > invitación activa > entrada pagada; el resto recibe `NOT_ELIGIBLE`. Los correos se normalizan. El acceso se recalcula en cada llamada (`getCurrentUser`): si alguien deja de ser elegible (sale de `ADMIN_EMAILS`, se revoca su invitación, se reembolsa su entrada), su sesión abierta recibe `REVOKED` en la siguiente llamada, y su rol efectivo es siempre el de la elegibilidad. Revocar a alguien con entrada pagada lo baja a `attendee`; no se puede revocar a un email de `ADMIN_EMAILS` (`ENV_ADMIN`: hay que quitarlo de la variable). Nadie puede cambiarse el rol ni revocarse a sí mismo.
-- Roles: `users.setRole` se eliminó; el rol solo cambia con una invitación (`invitations.create` con otro rol).
-- Registro de acciones de admin: tabla `auditLog` (invitar, revocar, ventana del evento) con ids de usuario/invitación, nunca emails. Consulta `auditLog.list` (solo admin, últimas 200).
-- Correos enviados: el componente Resend guarda cada envío (con el destinatario); un cron diario (`app/convex/crons.ts`) los borra a las 72 h.
-- Secretos (`RESEND_API_KEY`, etc.): en las variables de Convex y de Vercel, nunca en el repo. Los datos personales (correos) no se registran en logs.
-- `SITE_URL` es obligatoria (el despliegue falla sin ella; ya no cae a localhost).
-- `CONVEX_DEPLOY_KEY` solo en el entorno *Production* de Vercel, nunca en *Preview* (una preview desplegaría a producción).
-- `/privacidad` es un borrador pendiente de aprobación del equipo.
-- Cuentas de Convex y Resend provisionales (personales): migrar a cuentas de TEDx antes de producción.
+- Login con código de 6 cifras por correo (plugin `emailOTP`): caduca a los 10 min, 3 intentos, guardado con hash. La respuesta al pedir código es la misma tenga o no acceso; solo se envía a quien lo tiene.
+- Sesión en cookie httpOnly, SameSite=Lax, `Secure` (prefijo `__Secure-`) en previews y producción. Dura 7 días.
+- Elegibilidad: `ADMIN_EMAILS` > invitación activa (tabla `invitations`). Sin ninguna, no se crea cuenta ni sesión. El rol se recalcula en cada petición a `/api/auth/me` y `/api/auth/invitations`; si ya no hay acceso, se borran sus sesiones.
+- Admin: invitar, revocar, listar. Nadie se cambia el rol ni se revoca a sí mismo. Borrar cuenta elimina usuario, sesiones e invitación.
+- Solo se exponen 4 rutas de Better Auth (get-session, sign-out, enviar código, entrar con código); el resto responde 404. Todo POST/PATCH/DELETE exige `Origin` del mismo host.
+- Límite de peticiones de Better Auth guardado en la base (IP de `x-real-ip`): 3 por minuto en envío y verificación de código.
+- Correos y nombres nunca en logs. Secretos (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`) solo en Vercel.
+- Pendiente: política de privacidad completa (hoy, aviso breve desplegable en /login).
 
 ## Pagos y entradas (futuro, WP-05/06)
 

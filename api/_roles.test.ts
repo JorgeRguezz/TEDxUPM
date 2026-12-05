@@ -23,6 +23,8 @@ describe('invitationError', () => {
   it('no deja cambiarse el rol a uno mismo', () => expect(invitationError(self, { email: 'jefa@upm.es', role: 'attendee' }, 'invite')).toBe('SELF'));
   it('no deja revocarse a uno mismo', () => expect(invitationError(self, { email: 'jefa@upm.es' }, 'revoke')).toBe('SELF'));
   it('deja revocar a otra persona', () => expect(invitationError(self, { email: 'ana@upm.es' }, 'revoke')).toBeNull());
+  it('no deja revocar a quien está en ADMIN_EMAILS', () => expect(invitationError(self, { email: 'otro@upm.es' }, 'revoke', 'jefa@upm.es,Otro@upm.es')).toBe('ADMIN_ENV'));
+  it('revocar a quien no está en ADMIN_EMAILS sigue permitido', () => expect(invitationError(self, { email: 'ana@upm.es' }, 'revoke', 'jefa@upm.es')).toBeNull());
 });
 
 describe('canManageRoles', () => {

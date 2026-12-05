@@ -18,7 +18,7 @@ create table if not exists invitations (
   revoked_at timestamptz
 );
 
--- Códigos de acceso pedidos por correo en la ventana de un día (tope en api/auth.ts). Correo como HMAC-SHA256, nunca en claro.
+-- Códigos de acceso pedidos en la ventana de un día, solo de correos con acceso (tope en api/auth.ts). Correo como HMAC-SHA256, nunca en claro.
 create table if not exists otp_sends (
   email_hash text primary key,
   count integer not null default 1,

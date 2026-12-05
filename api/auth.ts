@@ -33,6 +33,8 @@ export const auth = betterAuth({
   },
   // Límite de peticiones de la librería, guardado en la base para que valga entre instancias. Vercel fija x-real-ip.
   rateLimit: { enabled: true, storage: 'database' },
+  // La tabla verification guarda el identificador (lleva el correo) con hash, no en claro. Better Auth busca por el mismo hash.
+  verification: { storeIdentifier: 'hashed' },
   advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
   databaseHooks: {
     // Sin ADMIN_EMAILS ni invitación activa no se crea cuenta ni sesión. El nombre inicial sale de la invitación.
@@ -52,7 +54,7 @@ export const auth = betterAuth({
     allowedAttempts: 3,
     storeOTP: 'hashed',
     // La respuesta es la misma tenga o no acceso; solo se envía el correo a quien lo tiene.
-    // El envío se espera, pero el wrapper de abajo rellena la respuesta hasta OTP_RESPONSE_MS para que el tiempo no lo delate.
+    // El envío se espera; el wrapper de abajo alarga la respuesta hasta un mínimo de OTP_RESPONSE_MS para que el tiempo no lo delate.
     async sendVerificationOTP({ email, otp, type }) {
       if (type !== 'sign-in' || !(await roleOf(email))) return;
       const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
@@ -68,14 +70,16 @@ export const auth = betterAuth({
 const SEND_OTP = '/api/auth/email-otp/send-verification-otp';
 const AUTH_PATHS = ['/api/auth/sign-out', SEND_OTP, '/api/auth/sign-in/email-otp'];
 
-// Además del límite por IP de Better Auth, como mucho OTP_PER_DAY códigos por correo y día. El correo se guarda como
-// HMAC-SHA256 (nunca en claro). Una sola sentencia atómica: suma 1, o reinicia la ventana si ya pasó un día; de paso
-// purga las ventanas caducadas de otros correos para no guardar nada más de un día.
-const OTP_PER_DAY = 10;
+// Además del límite por IP de Better Auth, como mucho OTP_PER_DAY códigos al día por correo con acceso (30 × 3 intentos
+// sobre 10^8 combinaciones). Solo se cuentan correos con acceso, así que hay como mucho una fila por persona invitada.
+// El correo se guarda como HMAC-SHA256 (nunca en claro). Una sola sentencia atómica: suma 1, o reinicia la ventana si ya pasó un día.
+// ponytail: quien conozca el correo de alguien con acceso puede bloquearle un día con 31 peticiones (la respuesta no cambia,
+// solo deja de llegar el código). Salida manual: `delete from otp_sends`. Si pasa, regla de Vercel Firewall en /api/auth/email-otp/*.
+const OTP_PER_DAY = 30;
+// Mínimo, no exacto: si Resend tarda más que esto, la diferencia vuelve a notarse.
 const OTP_RESPONSE_MS = 1500;
 const otpSendsToday = async (email: string) => (await query<{ count: number }>(
-  `with purge as (delete from otp_sends where window_start < now() - interval '1 day' and email_hash <> $1)
-  insert into otp_sends (email_hash) values ($1) on conflict (email_hash) do update set
+  `insert into otp_sends (email_hash) values ($1) on conflict (email_hash) do update set
     count = case when otp_sends.window_start < now() - interval '1 day' then 1 else otp_sends.count + 1 end,
     window_start = case when otp_sends.window_start < now() - interval '1 day' then now() else otp_sends.window_start end
   returning count`,
@@ -122,12 +126,12 @@ async function invitations(request: Request) {
   if (!user) return reply(401);
   if (user.role !== 'admin') return reply(403);
   if (request.method === 'GET') return reply(200, { invitations: await query('select email, role, name, created_at, revoked_at from invitations order by created_at desc') });
+  if (request.method !== 'POST' && request.method !== 'DELETE') return reply(405);
   const data = await readJson(request);
   if (!data) return reply(400);
   const input = { email: normalizeEmail(data.email), role: data.role, name: data.name === '' || data.name == null ? undefined : data.name };
-  if (request.method !== 'POST' && request.method !== 'DELETE') return reply(405);
   const action = request.method === 'POST' ? 'invite' : 'revoke';
-  const error = invitationError(user.email, input, action);
+  const error = invitationError(user.email, input, action, process.env.ADMIN_EMAILS);
   if (error) return reply(400, { error });
   // Rol actual de la persona destino (ADMIN_EMAILS cuenta como admin): tocar un admin o crear uno exige estar en ADMIN_EMAILS.
   const current = await roleOf(input.email);
@@ -169,14 +173,16 @@ export default {
         method: request.method, headers: request.headers, body: ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer(),
       }));
       if (path !== SEND_OTP) return await forward();
-      // Pedir código: siempre tarda al menos OTP_RESPONSE_MS, haya envío o no, para que el tiempo no revele quién tiene acceso.
+      // Pedir código: tarda como mínimo OTP_RESPONSE_MS, haya envío o no, para que el tiempo no revele quién tiene acceso.
       const started = Date.now();
       try {
-        // Se lee una copia del cuerpo; si no es JSON válido (≤ 2 KB) se rechaza aquí, para que el tope no se salte con otro formato.
-        const data = await readJson(request.clone());
-        if (!data) return reply(400);
-        // Tope superado: misma respuesta de siempre, sin enviar nada.
-        if (await otpSendsToday(normalizeEmail(data.email)) > OTP_PER_DAY) return reply(200, { success: true });
+        // Se lee una copia del cuerpo. Solo inicio de sesión con un correo válido en JSON (≤ 2 KB): así el tope no se salta con
+        // otro formato y la basura ni cuenta ni guarda nada.
+        const data = await readJson(request.clone()), email = normalizeEmail(data?.email);
+        if (data?.type !== 'sign-in' || !isEmail(email)) return reply(400);
+        // Tope solo para correos con acceso: a los demás Better Auth les crea un código, pero user.create no les deja entrar.
+        // Superado: misma respuesta de siempre, sin enviar nada. El conteo va antes del handler, que guarda el código antes de enviarlo.
+        if (await roleOf(email) && await otpSendsToday(email) > OTP_PER_DAY) return reply(200, { success: true });
         return await forward();
       } finally {
         await new Promise(resolve => setTimeout(resolve, OTP_RESPONSE_MS - (Date.now() - started)));

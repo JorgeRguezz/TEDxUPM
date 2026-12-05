@@ -16,6 +16,10 @@
     {
       "source": "/api/auth/(.+)",
       "destination": "/api/auth/"
+    },
+    {
+      "source": "/api/subscribe/(.+)",
+      "destination": "/api/subscribe/"
     }
   ]
 }

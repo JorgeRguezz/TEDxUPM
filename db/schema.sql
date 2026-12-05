@@ -18,8 +18,19 @@ create table if not exists invitations (
   revoked_at timestamptz
 );
 
--- Boletín (lista de novedades). consented_at = fecha del consentimiento; un correo repetido no cambia nada. Correo normalizado.
+-- Boletín: correo normalizado y fecha del consentimiento en consented_at.
 create table if not exists subscribers (
   email text primary key check (email = lower(trim(email)) and char_length(email) <= 254),
   consented_at timestamptz not null default now()
 );
+
+alter table subscribers
+  add column if not exists confirmed_at timestamptz,
+  add column if not exists confirmation_token_hash text,
+  add column if not exists confirmation_expires_at timestamptz,
+  add column if not exists confirmation_sent_at timestamptz,
+  add column if not exists consent_version text,
+  add column if not exists unsubscribe_id uuid not null default gen_random_uuid();
+
+create unique index if not exists subscribers_confirmation_token_hash_idx on subscribers (confirmation_token_hash) where confirmation_token_hash is not null;
+create unique index if not exists subscribers_unsubscribe_id_idx on subscribers (unsubscribe_id);

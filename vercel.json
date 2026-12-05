@@ -14,8 +14,8 @@
   ],
   "rewrites": [
     {
-      "source": "/api/auth/:path*",
-      "destination": "/api/auth"
+      "source": "/api/auth/(.+)",
+      "destination": "/api/auth/"
     }
   ]
 }

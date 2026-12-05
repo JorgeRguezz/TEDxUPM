@@ -20,3 +20,8 @@ export function invitationError(selfEmail: string, input: { email: string; role?
   if (input.name !== undefined && (typeof input.name !== 'string' || input.name.trim().length > 100)) return 'INVALID_NAME';
   return null;
 }
+
+// Dar o quitar el rol admin (invitar como admin, revocar o rebajar una invitación admin) solo lo hace quien está en ADMIN_EMAILS:
+// un admin invitado no puede crear más admins ni echar a otros.
+export const canManageRoles = (selfEmail: string, adminEmailsEnv: string | undefined, ...roles: unknown[]) =>
+  !roles.includes('admin') || resolveRole(selfEmail, adminEmailsEnv, null) === 'admin';

@@ -17,3 +17,9 @@ create table if not exists invitations (
   created_at timestamptz not null default now(),
   revoked_at timestamptz
 );
+
+-- Boletín (lista de novedades). consented_at = fecha del consentimiento; un correo repetido no cambia nada. Correo normalizado.
+create table if not exists subscribers (
+  email text primary key check (email = lower(trim(email)) and char_length(email) <= 254),
+  consented_at timestamptz not null default now()
+);

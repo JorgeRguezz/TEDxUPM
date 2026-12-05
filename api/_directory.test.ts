@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { speakers } from '../src/data/final.js';
+import { clean, profileError } from './_directory.js';
+
+const ok = { visible: true, school: 'etsii', affiliation: null, occupation: 'Estudiante', interests: ['ai', 'energy'], company: null, bio: null, roleLabel: null, talkSlug: null };
+const err = (patch: Record<string, unknown>, role: 'attendee' | 'speaker' = 'attendee') => profileError({ ...ok, ...patch }, role);
+
+describe('clean', () => {
+  it('recorta y deja null lo vacío o lo que no es texto', () => {
+    expect(clean('  Ana ')).toBe('Ana');
+    expect(clean('   ')).toBeNull();
+    expect(clean(42)).toBeNull();
+  });
+});
+
+describe('profileError', () => {
+  it('acepta una ficha válida', () => expect(err({})).toBeNull());
+  it('visible tiene que ser booleano', () => expect(err({ visible: 'true' })).toBe('visible'));
+  it('escuela solo de la lista cerrada', () => {
+    expect(err({ school: 'harvard' })).toBe('school');
+    expect(err({ school: 'constructor' })).toBe('school');
+  });
+  it('afiliación obligatoria con «otra» y prohibida con una escuela', () => {
+    expect(err({ school: 'other', affiliation: 'UCM' })).toBeNull();
+    expect(err({ school: 'other', affiliation: '  ' })).toBe('affiliation');
+    expect(err({ school: 'other', affiliation: 'x'.repeat(101) })).toBe('affiliation');
+    expect(err({ affiliation: 'UCM' })).toBe('affiliation');
+  });
+  it('ocupación obligatoria y de 100 como mucho', () => {
+    expect(err({ occupation: ' ' })).toBe('occupation');
+    expect(err({ occupation: 'x'.repeat(101) })).toBe('occupation');
+  });
+  it('de 1 a 5 intereses de la lista, sin repetir', () => {
+    expect(err({ interests: [] })).toBe('interests');
+    expect(err({ interests: ['ai', 'data', 'cyber', 'space', 'energy', 'health'] })).toBe('interests');
+    expect(err({ interests: ['ai', 'ai'] })).toBe('interests');
+    expect(err({ interests: ['ai', 'cooking'] })).toBe('interests');
+    expect(err({ interests: 'ai' })).toBe('interests');
+  });
+  it('límites de los opcionales', () => {
+    expect(err({ company: 'x'.repeat(101) })).toBe('company');
+    expect(err({ bio: 'x'.repeat(501) })).toBe('bio');
+    expect(err({ bio: 'x'.repeat(500) })).toBeNull();
+    expect(err({ roleLabel: 'x'.repeat(41) })).toBe('roleLabel');
+    expect(err({ company: 7 })).toBe('company');
+  });
+  it('charla solo para ponentes y solo de un ponente confirmado', () => {
+    const slug = speakers[0].slug;
+    expect(err({ talkSlug: slug }, 'speaker')).toBeNull();
+    expect(err({ talkSlug: slug })).toBe('talkSlug');
+    expect(err({ talkSlug: 'no-existe' }, 'speaker')).toBe('talkSlug');
+    expect(err({ talkSlug: '' })).toBeNull();
+  });
+});

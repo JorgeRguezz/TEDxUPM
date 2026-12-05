@@ -75,7 +75,7 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 }
 
 // Persona con sesión y su rol recalculado. Si ya no tiene acceso, se cierran sus sesiones.
-async function currentUser(request: Request) {
+export async function currentUser(request: Request) {
   const s = await auth.api.getSession({ headers: request.headers });
   if (!s) return null;
   const role = await roleOf(s.user.email);
